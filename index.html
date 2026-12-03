@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PokeCatch攻略" />
+  <meta name="theme-color" content="#E53935" />
+  <title>Poke'Catch 随身攻略</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffffff' stroke='%231e293b' stroke-width='4'/%3E%3Cpath d='M2 32a30 30 0 0 1 60 0z' fill='%23e53935'/%3E%3Crect x='2' y='29' width='60' height='6' fill='%231e293b'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ffffff' stroke='%231e293b' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e53935'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23e53935'/%3E%3Ccircle cx='90' cy='90' r='56' fill='%23ffffff' stroke='%231e293b' stroke-width='8'/%3E%3Cpath d='M34 90a56 56 0 0 1 112 0z' fill='%23e53935'/%3E%3Crect x='34' y='84' width='112' height='12' fill='%231e293b'/%3E%3Ccircle cx='90' cy='90' r='18' fill='%23ffffff' stroke='%231e293b' stroke-width='8'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f8;
+      --text: #0f172a;
+      --text-muted: #5b677c;
+      --border: #e2e8f0;
+      --primary: #e53935;
+      --primary-soft: rgba(229, 57, 53, 0.12);
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.13);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --nav-h: 64px;
+      --top-h: 56px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #151e32;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #263449;
+      --primary: #f87171;
+      --primary-soft: rgba(248, 113, 113, 0.16);
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.15);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100%;
+      overscroll-behavior-y: none;
+    }
+
+    button, input, select, textarea { font-family: inherit; touch-action: manipulation; }
+    input, select, textarea { font-size: 16px; }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+      background: var(--bg);
+    }
+
+    /* Top bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: calc(var(--top-h) + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 14px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .top-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+    .brand-dot {
+      width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%;
+      background: linear-gradient(180deg, #e53935 0 46%, #1e293b 46% 54%, #ffffff 54% 100%);
+      border: 2px solid #1e293b; position: relative;
+    }
+    .brand-dot::after {
+      content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%;
+      background: #fff; border: 2px solid #1e293b; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    }
+
+    .top-title { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+
+    .main-view { padding: 12px 12px calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px); }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 0;
+      width: 100%; max-width: 540px; z-index: 50;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .nav-item {
+      height: var(--nav-h); border: none; background: transparent; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding-top: 5px; font-size: 11px; font-weight: 600; cursor: pointer; position: relative;
+    }
+    .nav-item .nav-ico { font-size: 20px; line-height: 1; transition: transform 0.15s ease; }
+    .nav-item.active { color: var(--primary); }
+    .nav-item.active .nav-ico { transform: translateY(-1px) scale(1.08); }
+    .nav-item.active::before {
+      content: ""; position: absolute; top: 0; width: 28px; height: 3px;
+      border-radius: 0 0 3px 3px; background: var(--primary);
+    }
+
+    /* Cards & Layouts */
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px;
+    }
+    .card-hero {
+      background: linear-gradient(135deg, #e53935 0%, #c62828 100%);
+      color: #ffffff; border: none;
+    }
+    [data-theme="dark"] .card-hero {
+      background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+    }
+
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .section-title {
+      font-size: 14px; font-weight: 700; color: var(--text-muted); margin: 14px 2px 8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .progress-bar { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.25); overflow: hidden; margin: 8px 0 10px; }
+    .progress-fill { height: 100%; border-radius: 99px; background: #ffffff; transition: width 0.3s ease; }
+    .progress-bar.subtle { background: var(--surface-2); }
+    .progress-bar.subtle .progress-fill { background: var(--primary); }
+
+    /* Starter Selector Cards */
+    .starter-card {
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .starter-card:active { transform: scale(0.96); }
+    .starter-card.selected {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px var(--primary-soft);
+    }
+    .starter-emoji { font-size: 22px; line-height: 1.1; }
+    .starter-name { font-size: 13px; font-weight: 800; }
+    .starter-tag { font-size: 10px; color: var(--text-muted); line-height: 1.25; }
+
+    /* Team Combo Boxes */
+    .combo-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-top: 9px;
+    }
+    .combo-box.combo-a {
+      border-color: rgba(229, 57, 53, 0.35);
+      background: linear-gradient(180deg, var(--primary-soft) 0%, var(--surface-2) 48px);
+    }
+    .combo-box.combo-b {
+      border-color: rgba(37, 99, 235, 0.28);
+    }
+    .combo-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .combo-title { font-size: 13px; font-weight: 800; }
+    .winrate-badge {
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+      background: var(--success-soft); color: var(--success); white-space: nowrap;
+    }
+    .combo-logic { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.45; }
+
+    .order-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .order-slot {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 0;
+    }
+    .order-slot.is-lead {
+      border-color: var(--primary);
+    }
+    .slot-num {
+      width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; color: #fff; background: #64748b;
+      margin-top: 1px;
+    }
+    .order-slot.is-lead .slot-num { background: var(--primary); }
+    .order-slot.is-second .slot-num { background: var(--accent); }
+    .slot-mon { font-size: 13px; font-weight: 800; line-height: 1.25; }
+    .slot-role { font-size: 11px; color: var(--text-muted); line-height: 1.3; margin-top: 1px; }
+
+    /* Pills & Tabs */
+    .pill-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px;
+      margin: 0 -2px 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .pill-strip::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex-shrink: 0; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .pill.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+
+    .seg-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px;
+      background: var(--surface-2); border-radius: 12px; margin-bottom: 12px;
+    }
+    .seg-tab {
+      border: none; background: transparent; color: var(--text-muted); padding: 8px 4px;
+      border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .seg-tab.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
+
+    /* Type badges */
+    .type-badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px;
+      font-size: 12px; font-weight: 700; color: #ffffff; line-height: 1.45;
+    }
+    .types-wrap { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-white { background: #ffffff; color: #c62828; }
+    .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-accent-soft { background: var(--accent-soft); color: var(--accent); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-full { width: 100%; }
+
+    /* Alerts */
+    .alert { border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; line-height: 1.5; }
+    .alert-warn { background: var(--warning-soft); border: 1px solid rgba(217, 119, 6, 0.3); color: var(--text); }
+    .alert-info { background: var(--accent-soft); border: 1px solid rgba(37, 99, 235, 0.25); color: var(--text); }
+    .alert-danger { background: var(--danger-soft); border: 1px solid rgba(220, 38, 38, 0.28); color: var(--text); }
+
+    /* Stage cards */
+    .stage-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 13px; margin-bottom: 10px;
+    }
+    .stage-card.is-next { border: 2px solid var(--primary); box-shadow: 0 4px 14px var(--primary-soft); }
+    .stage-card.is-done { opacity: 0.68; background: var(--surface-2); }
+
+    .stage-head { display: flex; align-items: flex-start; gap: 10px; }
+    .check-circle {
+      width: 24px; height: 24px; flex-shrink: 0; margin-top: 2px; border-radius: 50%;
+      border: 2px solid var(--border); background: var(--surface);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; color: #fff; cursor: pointer;
+    }
+    .check-circle.checked { background: var(--success); border-color: var(--success); }
+
+    .cap-tag {
+      display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 8px;
+      font-size: 12px; font-weight: 800; background: var(--primary-soft); color: var(--primary); white-space: nowrap;
+    }
+    .next-badge {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800;
+      color: var(--primary); background: var(--primary-soft); padding: 2px 8px; border-radius: 99px; margin-bottom: 6px;
+    }
+    .stage-body { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 13px; }
+    .detail-row { margin-bottom: 7px; display: flex; gap: 6px; align-items: flex-start; }
+    .detail-label { color: var(--text-muted); font-weight: 600; white-space: nowrap; font-size: 12px; min-width: 58px; padding-top: 2px; }
+
+    /* Toolbox tiles */
+    .tool-tile {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px 12px; display: flex; align-items: flex-start; gap: 10px;
+      cursor: pointer; text-align: left; color: var(--text); box-shadow: var(--shadow);
+    }
+    .tool-tile:active { transform: scale(0.97); }
+    .tool-ico {
+      width: 38px; height: 38px; border-radius: 11px; background: var(--surface-2);
+      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .tool-name { font-size: 14px; font-weight: 700; line-height: 1.25; }
+    .tool-desc { font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.35; }
+
+    /* Search */
+    .search-box { position: relative; margin-bottom: 12px; }
+    .search-input {
+      width: 100%; padding: 11px 38px 11px 38px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .search-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 16px; opacity: 0.6; pointer-events: none; }
+    .search-clear {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      border: none; background: var(--surface-2); color: var(--text-muted);
+      width: 24px; height: 24px; border-radius: 50%; font-size: 13px; cursor: pointer;
+    }
+
+    /* Type picker & forms */
+    .type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .type-pick-btn {
+      padding: 8px 6px; border-radius: 10px; border: 2px solid transparent;
+      color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; opacity: 0.86; text-align: center;
+    }
+    .type-pick-btn.selected { opacity: 1; border-color: var(--text); transform: scale(1.03); box-shadow: 0 3px 10px rgba(0,0,0,0.2); }
+
+    .field-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .range-input { width: 100%; accent-color: var(--primary); }
+    .text-input, .select-input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); outline: none;
+    }
+    .stat-box { background: var(--surface-2); border-radius: 12px; padding: 11px; text-align: center; }
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .check-row {
+      display: flex; align-items: flex-start; gap: 10px; padding: 9px 0;
+      border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .check-row:last-child { border-bottom: none; }
+    .check-row.done-txt { text-decoration: line-through; color: var(--text-muted); }
+
+    /* Modal sheet */
+    .sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+      z-index: 80; display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet-panel {
+      width: 100%; max-width: 540px; max-height: 82vh; overflow-y: auto;
+      background: var(--surface); border-radius: 20px 20px 0 0;
+      padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.24);
+      position: relative; z-index: 81;
+      animation: slideUp 0.16s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(24px); } to { transform: translateY(0); } }
+
+    /* 3D 抽卡翻牌弹窗 */
+    .card-draw-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+      z-index: 85; display: flex; align-items: center; justify-content: center;
+      padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
+      backdrop-filter: blur(4px);
+    }
+    .flip-stage {
+      width: 100%; max-width: 480px; perspective: 1200px;
+      animation: drawRise 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes drawRise {
+      from { transform: translateY(48px) scale(0.86); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .flip-card {
+      position: relative; width: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotateY(180deg);
+    }
+    .flip-card.flipped {
+      transform: rotateY(0deg);
+    }
+    .flip-face-front {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: 20px;
+      padding: 15px 14px 16px;
+      max-height: 82vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+      position: relative;
+      z-index: 2;
+    }
+    .flip-face-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: rotateY(180deg);
+      border-radius: 20px;
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      border: 3px solid #fbbf24;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      color: #fde68a;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+    }
+    .card-back-ball {
+      width: 78px; height: 78px; border-radius: 50%;
+      background: linear-gradient(180deg, #e53935 0 46%, #1e293b 46% 54%, #ffffff 54% 100%);
+      border: 4px solid #fbbf24;
+      position: relative;
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.35);
+    }
+    .card-back-ball::after {
+      content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%;
+      background: #fff; border: 4px solid #1e293b;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+    }
+    .modal-close-btn {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-size: 15px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+
+    .hero-order-preview {
+      background: rgba(0, 0, 0, 0.18);
+      border-radius: 11px;
+      padding: 8px 10px;
+      margin: 8px 0 10px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .hero-order-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px 8px;
+      margin-top: 5px;
+    }
+    .hero-order-item {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .muted { color: var(--text-muted); }
+    .small { font-size: 12px; }
+    .fw-bold { font-weight: 700; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mb-8 { margin-bottom: 8px; }
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px);
+      transform: translateX(-50%); background: #0f172a; color: #fff;
+      padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 600;
+      z-index: 100; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar" id="topBar"></header>
+    <main class="main-view" id="mainView"></main>
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+        <span class="nav-ico">🏠</span><span>首页</span>
+      </button>
+      <button class="nav-item" data-tab="story" onclick="switchTab('story')">
+        <span class="nav-ico">🏆</span><span>通关</span>
+      </button>
+      <button class="nav-item" data-tab="boss" onclick="switchTab('boss')">
+        <span class="nav-ico">⚔️</span><span>Boss</span>
+      </button>
+      <button class="nav-item" data-tab="tools" onclick="switchTab('tools')">
+        <span class="nav-ico">🧰</span><span>工具箱</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="sheetRoot" class="hidden"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    /* =====================================================================
+       1. 属性表与克制计算
+       ===================================================================== */
+    const TYPES = [
+      { id: 'normal', name: '一般', color: '#949876' },
+      { id: 'fire', name: '火', color: '#EE8130' },
+      { id: 'water', name: '水', color: '#4B8BF5' },
+      { id: 'electric', name: '电', color: '#E0AE14' },
+      { id: 'grass', name: '草', color: '#5DB54B' },
+      { id: 'ice', name: '冰', color: '#61BFC4' },
+      { id: 'fighting', name: '格斗', color: '#C22E28' },
+      { id: 'poison', name: '毒', color: '#A33EA1' },
+      { id: 'ground', name: '地面', color: '#D1A94D' },
+      { id: 'flying', name: '飞行', color: '#8F7CE8' },
+      { id: 'psychic', name: '超能', color: '#F04E7E' },
+      { id: 'bug', name: '虫', color: '#9AB21B' },
+      { id: 'rock', name: '岩石', color: '#B09A34' },
+      { id: 'ghost', name: '幽灵', color: '#70559B' },
+      { id: 'dragon', name: '龙', color: '#6F35FC' },
+      { id: 'dark', name: '恶', color: '#6E5747' },
+      { id: 'steel', name: '钢', color: '#8B8EA8' },
+      { id: 'fairy', name: '妖精', color: '#D678A8' }
+    ];
+    const TYPE_MAP = Object.fromEntries(TYPES.map(t => [t.id, t]));
+
+    const CHART = {
+      normal:   { rock: 0.5, ghost: 0, steel: 0.5 },
+      fire:     { fire: 0.5, water: 0.5, grass: 2, ice: 2, bug: 2, rock: 0.5, dragon: 0.5, steel: 2 },
+      water:    { fire: 2, water: 0.5, grass: 0.5, ground: 2, rock: 2, dragon: 0.5 },
+      electric: { water: 2, electric: 0.5, grass: 0.5, ground: 0, flying: 2, dragon: 0.5 },
+      grass:    { fire: 0.5, water: 2, grass: 0.5, poison: 0.5, ground: 2, flying: 0.5, bug: 0.5, rock: 2, dragon: 0.5, steel: 0.5 },
+      ice:      { fire: 0.5, water: 0.5, grass: 2, ice: 0.5, ground: 2, flying: 2, dragon: 2, steel: 0.5 },
+      fighting: { normal: 2, ice: 2, poison: 0.5, flying: 0.5, psychic: 0.5, bug: 0.5, rock: 2, ghost: 0, dark: 2, steel: 2, fairy: 0.5 },
+      poison:   { grass: 2, poison: 0.5, ground: 0.5, rock: 0.5, ghost: 0.5, steel: 0, fairy: 2 },
+      ground:   { fire: 2, electric: 2, grass: 0.5, poison: 2, flying: 0, bug: 0.5, rock: 2, steel: 2 },
+      flying:   { electric: 0.5, grass: 2, fighting: 2, bug: 2, rock: 0.5, steel: 0.5 },
+      psychic:  { fighting: 2, poison: 2, psychic: 0.5, dark: 0, steel: 0.5 },
+      bug:      { fire: 0.5, grass: 2, fighting: 0.5, poison: 0.5, flying: 0.5, psychic: 2, ghost: 0.5, dark: 2, steel: 0.5, fairy: 0.5 },
+      rock:     { fire: 2, ice: 2, fighting: 0.5, ground: 0.5, flying: 2, bug: 2, steel: 0.5 },
+      ghost:    { normal: 0, psychic: 2, ghost: 2, dark: 0.5 },
+      dragon:   { dragon: 2, steel: 0.5, fairy: 0 },
+      dark:     { fighting: 0.5, psychic: 2, ghost: 2, dark: 0.5, fairy: 0.5 },
+      steel:    { fire: 0.5, water: 0.5, electric: 0.5, ice: 2, rock: 2, steel: 0.5, fairy: 2 },
+      fairy:    { fire: 0.5, fighting: 2, poison: 0.5, dragon: 2, dark: 2, steel: 0.5 }
+    };
+
+    function getEffectiveness(atkId, defIds) {
+      let mult = 1;
+      defIds.forEach(d => {
+        if (!d) return;
+        const m = (CHART[atkId] && CHART[atkId][d] !== undefined) ? CHART[atkId][d] : 1;
+        mult *= m;
+      });
+      return mult;
+    }
+
+    function getWeaknesses(defIds) {
+      const res = { x4: [], x2: [], x05: [], x025: [], x0: [] };
+      TYPES.forEach(t => {
+        const m = getEffectiveness(t.id, defIds);
+        if (m === 4) res.x4.push(t.id);
+        else if (m === 2) res.x2.push(t.id);
+        else if (m === 0.5) res.x05.push(t.id);
+        else if (m === 0.25) res.x025.push(t.id);
+        else if (m === 0) res.x0.push(t.id);
+      });
+      return res;
+    }
+
+    /* =====================================================================
+       2. 五大地区御三家 & 权威道馆胜率配队数据
+       排序核心依据：Poke'Catch Online 社区官方对位公式（伤害 × HP ÷ 承伤）
+       每关根据当前所选御三家（grass / fire / water）动态输出 2 套按出场顺序排好的阵容：
+       - comboA：最高理论胜率主力队（首发→收割）
+       - comboB：平民易抓 / 稳健备选队（首发→收割）
+       ===================================================================== */
+    const STARTERS_BY_REGION = {
+      kanto: [
+        { key: 'grass', name: '妙蛙种子', emoji: '🌿', type: 'grass', evoTypes: ['grass', 'poison'], evo1: '妙蛙草', evo2: '妙蛙花', tag: '前两馆最稳 ⭐' },
+        { key: 'fire',  name: '小火龙',   emoji: '🔥', type: 'fire',  evoTypes: ['fire', 'flying'],  evo1: '火恐龙', evo2: '喷火龙', tag: '中后期暴力' },
+        { key: 'water', name: '杰尼龟',   emoji: '💧', type: 'water', evoTypes: ['water'],           evo1: '卡咪龟', evo2: '水箭龟', tag: '全期均衡稳' }
+      ],
+      johto: [
+        { key: 'grass', name: '菊草叶', emoji: '🌿', type: 'grass', evoTypes: ['grass'], evo1: '月桂叶', evo2: '大竺葵', tag: '高坦消耗向' },
+        { key: 'fire',  name: '火球鼠', emoji: '🔥', type: 'fire',  evoTypes: ['fire'],  evo1: '火岩鼠', evo2: '火暴兽', tag: '开荒高爆发' },
+        { key: 'water', name: '小锯鳄', emoji: '💧', type: 'water', evoTypes: ['water'], evo1: '蓝鳄',   evo2: '大力鳄', tag: '城都最省心 ⭐' }
+      ],
+      hoenn: [
+        { key: 'grass', name: '木守宫', emoji: '🌿', type: 'grass', evoTypes: ['grass'],             evo1: '森林蜥蜴', evo2: '蜥蜴王', tag: '高速特攻手' },
+        { key: 'fire',  name: '火稚鸡', emoji: '🔥', type: 'fire',  evoTypes: ['fire', 'fighting'],  evo1: '力壮鸡',   evo2: '火焰鸡', tag: '火斗打击面广' },
+        { key: 'water', name: '水跃鱼', emoji: '💧', type: 'water', evoTypes: ['water', 'ground'],   evo1: '沼跃鱼',   evo2: '巨沼怪', tag: '丰缘唯一真神 ⭐' }
+      ],
+      sinnoh: [
+        { key: 'grass', name: '草苗龟',   emoji: '🌿', type: 'grass', evoTypes: ['grass', 'ground'], evo1: '树林龟',   evo2: '土台龟',   tag: '草地高物攻' },
+        { key: 'fire',  name: '小火焰猴', emoji: '🔥', type: 'fire',  evoTypes: ['fire', 'fighting'],evo1: '猛火猴',   evo2: '烈焰猴',   tag: '神奥火稀缺首选 ⭐' },
+        { key: 'water', name: '波加曼',   emoji: '💧', type: 'water', evoTypes: ['water', 'steel'],  evo1: '波皇子',   evo2: '帝王拿波', tag: '水钢顶级抗性' }
+      ],
+      unova: [
+        { key: 'grass', name: '藤藤蛇', emoji: '🌿', type: 'grass', evoTypes: ['grass'],            evo1: '青藤蛇', evo2: '君主蛇', tag: '高速稳定型' },
+        { key: 'fire',  name: '暖暖猪', emoji: '🔥', type: 'fire',  evoTypes: ['fire', 'fighting'], evo1: '炒炒猪', evo2: '炎武王', tag: '火斗通吃前期 ⭐' },
+        { key: 'water', name: '水水獭', emoji: '💧', type: 'water', evoTypes: ['water'],            evo1: '双刃丸', evo2: '大剑鬼', tag: '均衡水核心' }
+      ]
+    };
+
+    // 通用工具：构造 6 人出战顺序槽位
+    const s = (mon, role) => ({ mon, role });
+
+    // 为一个关卡根据所选御三家解析出两套按理论胜率排序的出战阵容
+    function buildStageCombos(regionId, stage, starterKey) {
+      const starterInfo = STARTERS_BY_REGION[regionId].find(x => x.key === starterKey) || STARTERS_BY_REGION[regionId][0];
+      if (stage.customCombos && stage.customCombos[starterKey]) {
+        return stage.customCombos[starterKey];
+      }
+      const starterStageName = stage.tier === 1 ? starterInfo.evo1 : (stage.tier === 0 ? starterInfo.name : starterInfo.evo2);
+      const curStarterTypes = stage.tier >= 2 ? starterInfo.evoTypes : (stage.tier === 1 && starterInfo.evoTypes.length > 1 && ['fire', 'water'].includes(starterInfo.key) && ['hoenn', 'sinnoh', 'unova'].includes(regionId) ? starterInfo.evoTypes : [starterInfo.type]);
+      const stAtk = Math.max(...curStarterTypes.map(t => getEffectiveness(t, stage.types)));
+      const stDefWorst = Math.max(...stage.types.map(et => getEffectiveness(et, curStarterTypes)));
+      const typeLabel = curStarterTypes.map(t => TYPE_MAP[t].name).join('/');
+
+      const poolA = [...stage.topPoolA];
+      const poolB = [...stage.topPoolB];
+
+      let starterNote = '';
+      let leadA = [], leadB = [];
+
+      if (stAtk >= 2 && stDefWorst <= 1) {
+        // 御三家大优势 -> 两套都把御三家排在 1 号位首发！
+        starterNote = `✅ 你的御三家「${starterStageName}（${typeLabel}）」对本关属性大优，排在 1 号位首发收割！`;
+        leadA = [s(starterStageName, '御三家首发核心'), ...poolA.filter(x => x.mon !== starterStageName)].slice(0, 6);
+        leadB = [s(starterStageName, '御三家主力首发'), ...poolB.filter(x => x.mon !== starterStageName)].slice(0, 6);
+      } else if (stDefWorst >= 2) {
+        // 御三家被克制 -> 组合A保持纯粹权威TOP6不带短板，组合B把御三家放6号位蹭经验！
+        starterNote = `⚠️ 你的御三家「${starterStageName}（${typeLabel}）」被本关 ${stDefWorst}× 克制！组合 A 已换纯克制 6 人组，切勿放前排。`;
+        leadA = poolA.slice(0, 6);
+        leadB = [...poolB.slice(0, 5), s(starterStageName, '6号蹭经验(勿前排)')].slice(0, 6);
+      } else {
+        // 均势 -> 组合A保持纯粹权威最高胜率TOP6，组合B把你的御三家放在3号位中坚接力！
+        starterNote = `ℹ️ 你的御三家「${starterStageName}（${typeLabel}）」与本关均势：组合 A 为纯粹权威最高胜率 TOP6，组合 B 已为你编入御三家。`;
+        leadA = poolA.slice(0, 6);
+        leadB = [...poolB.slice(0, 2), s(starterStageName, '御三家中坚接力'), ...poolB.slice(2)].slice(0, 6);
+      }
+
+      return {
+        starterNote,
+        comboA: {
+          title: '组合 A · 理论最高胜率队（权威评分）',
+          winRate: stAtk >= 2 ? '~98%' : '~96%',
+          logic: stage.logicA || '按 Poke\'Catch 公式（伤害×血量÷承伤）优先排布 4×/2× 克制与高耐久首发。',
+          order: leadA
+        },
+        comboB: {
+          title: '组合 B · 御三家兼容 / 平民易抓队',
+          winRate: stAtk >= 2 ? '~94%' : '~91%',
+          logic: stage.logicB || '兼顾手头已练御三家与本关前常规高出现率路线精灵。',
+          order: leadB
+        }
+      };
+    }
+
+    const REGIONS = [
+      {
+        id: 'kanto',
+        name: '关都',
+        subtitle: '已接入 pokecatchonline.com 权威全 8 馆 + 联盟评分',
+        stages: [
+          {
+            id: 'k1', tier: 1, title: '第1馆 · 小刚', badge: '灰色徽章', cap: 'Lv.20',
+            types: ['rock', 'ground'], enemyTeam: '小拳石 Lv.14 · 大岩蛇 Lv.15',
+            customCombos: {
+              grass: {
+                starterNote: '✅ 妙蛙草 4× 双倍克制全队且耐打，是本关理论胜率第一首发！',
+                comboA: {
+                  title: '组合 A · 理论最高胜率队（权威评分 TOP）', winRate: '~99%',
+                  logic: '妙蛙草首发 4× 草系直接秒穿小拳石与大岩蛇；2号位补走路草双草保险。',
+                  order: [s('妙蛙草', '1号首发 · 4×碾压'), s('走路草', '常磐森林夜抓 · 副C'), s('毛球', '常磐森林夜抓 · 权威TOP6'), s('巴大蝶', '常磐森林 · 念力/吸收'), s('地鼠', '2号路 · 地面克制'), s('拉达', '1/2号路 · 收尾补刀')]
+                },
+                comboB: {
+                  title: '组合 B · 纯白天易抓速通队', winRate: '~96%',
+                  logic: '不蹲夜晚也能稳过：妙蛙草单核主推，其余用 1~2 号路和常磐森林白天怪填位。',
+                  order: [s('妙蛙草', '1号首发 · 单核通关'), s('巴大蝶', '绿毛虫进化 · 副C'), s('地鼠', '2号路5% · 地面输出'), s('比比鸟', '1/2号路 · 高速补刀'), s('拉达', '1/2号路 · 物攻收尾'), s('大针蜂', '独角虫进化 · 垫刀')]
+                }
+              },
+              water: {
+                starterNote: '✅ 卡咪龟 4× 克制小刚全队，是 pokecatchonline 评分榜第 1 名！',
+                comboA: {
+                  title: '组合 A · 理论最高胜率队（权威评分 TOP）', winRate: '~99%',
+                  logic: '卡咪龟评分第一首发 4× 冲刷，走路草与毛球接力，0 翻车风险。',
+                  order: [s('卡咪龟', '1号首发 · 权威评分第1'), s('走路草', '常磐森林夜抓 · 4×草'), s('毛球', '常磐森林夜抓 · 权威TOP6'), s('巴大蝶', '常磐森林 · 念力补伤'), s('地鼠', '2号路 · 地面克制'), s('拉达', '1/2号路 · 收尾')]
+                },
+                comboB: {
+                  title: '组合 B · 纯白天零蹲点速通队', winRate: '~97%',
+                  logic: '卡咪龟 18 级进化后直接一穿二，后排顺手带 2 号路/森林怪蹭经验即可。',
+                  order: [s('卡咪龟', '1号首发 · 一穿二主力'), s('巴大蝶', '绿毛虫进化 · 副C'), s('地鼠', '2号路 · 地面输出'), s('拉达', '1/2号路 · 物攻补刀'), s('比比鸟', '1/2号路 · 蹭经验'), s('大针蜂', '独角虫进化 · 垫刀')]
+                }
+              },
+              fire: {
+                starterNote: '⚠️ 小火龙/火恐龙被小刚岩石 2× 克制！切勿首发，已改用走路草/巴大蝶首发。',
+                comboA: {
+                  title: '组合 A · 理论最高胜率队（避开火系弱点）', winRate: '~96%',
+                  logic: '常磐森林（夜）抓走路草 38% + 毛球 38% 直接接管 1~2 号位，或雨天 1 号路抓杰尼龟。',
+                  order: [s('走路草', '1号首发 · 森林夜抓4×草'), s('毛球', '森林夜抓 · 权威TOP6'), s('巴大蝶', '绿毛虫进化 · 念力克岩'), s('地鼠', '2号路 · 地面克制'), s('拉达', '1/2号路 · 物攻压血'), s('火恐龙', '6号位后置 · 避免送头')]
+                },
+                comboB: {
+                  title: '组合 B · 纯白天平民稳过队', winRate: '~92%',
+                  logic: '如果不方便晚上抓走路草：用常磐森林白天 5.6% 妙蛙种子或巴大蝶+地鼠双核打穿。',
+                  order: [s('巴大蝶', '1号首发 · 10级成型极快'), s('地鼠', '2号路 · 地面克制'), s('妙蛙种子', '森林白天5.6% · 抓到必上'), s('拉达', '1/2号路 · 高攻磨血'), s('比比鸟', '1/2号路 · 补伤'), s('火恐龙', '6号位收尾')]
+                }
+              }
+            }
+          },
+          {
+            id: 'k2', tier: 1, title: '第2馆 · 小霞', badge: '蓝色徽章', cap: 'Lv.24',
+            types: ['water'], enemyTeam: '海星星 Lv.21 · 可达鸭 Lv.22 · 宝石海星 Lv.24',
+            customCombos: {
+              grass: {
+                starterNote: '✅ 妙蛙草是本关权威评分前二主力！配合臭臭花+暴鲤龙稳吃宝石海星。',
+                comboA: {
+                  title: '组合 A · 理论最高胜率队（权威评分 TOP）', winRate: '~99%',
+                  logic: '按社区公式：臭臭花、妙蛙草、暴鲤龙、拉达、勇基拉、派拉斯特为 Lv.24 最强 6 人。',
+                  order: [s('妙蛙草', '1号首发 · 抗水+草克制'), s('臭臭花', '2号副C · 走路草21级进化'), s('暴鲤龙', '3号铁壁 · 鲤鱼王20级进化'), s('勇基拉', '4号特攻 · 凯西进化高伤'), s('派拉斯特', '5号草虫 · 抗水克宝石海星'), s('拉达', '6号收尾 · 咬住克超能')]
+                },
+                comboB: {
+                  title: '组合 B · 平民易抓速成型队', winRate: '~94%',
+                  logic: '不练鲤鱼王也能稳过：双草核心 + 皮卡丘电系 + 拉达咬住处理宝石海星。',
+                  order: [s('妙蛙草', '1号首发 · 核心输出'), s('臭臭花', '2号副C · 走路草进化'), s('皮卡丘', '3号电系 · 常磐森林抓'), s('拉达', '4号物攻 · 咬住打海星'), s('巴大蝶', '5号补伤 · 虫/草招式'), s('比比鸟', '6号收尾')]
+                }
+              },
+              water: {
+                starterNote: 'ℹ️ 卡咪龟抗水但缺草电打击面，排在 3 号位抗伤消耗，前排交给臭臭花/暴鲤龙。',
+                comboA: {
+                  title: '组合 A · 理论最高胜率队（权威评分 TOP）', winRate: '~97%',
+                  logic: '臭臭花首发专克水系，暴鲤龙+卡咪龟高耐久换血，拉达咬住补刀宝石海星。',
+                  order: [s('臭臭花', '1号首发 · 权威评分第1'), s('暴鲤龙', '2号高面板 · 20级进化质变'), s('卡咪龟', '3号中坚 · 抗水极稳'), s('勇基拉', '4号爆发 · 高特攻输出'), s('派拉斯特', '5号草虫 · 克制海星'), s('拉达', '6号收割 · 咬住收尾')]
+                },
+                comboB: {
+                  title: '组合 B · 零练鱼平民稳过队', winRate: '~92%',
+                  logic: '臭臭花+喇叭芽双草 + 皮卡丘电系，配合卡咪龟抗伤即可过关。',
+                  order: [s('臭臭花', '1号首发 · 核心草系'), s('皮卡丘', '2号电系 · 森林抓'), s('卡咪龟', '3号坦度 · 稳定换血'), s('派拉斯特', '4号克制 · 派拉斯进化'), s('拉达', '5号物攻 · 咬住海星'), s('巴大蝶', '6号补刀')]
+                }
+              },
+              fire: {
+                starterNote: '⚠️ 火恐龙被小霞水系 2× 碾压！请直接坐冷板凳或放 6 号位，用双草+暴鲤龙打穿。',
+                comboA: {
+                  title: '组合 A · 理论最高胜率队（权威评分 TOP）', winRate: '~97%',
+                  logic: '完全复刻 pokecatchonline Lv.24 满分 6 人组，彻底弥补火开局短板。',
+                  order: [s('臭臭花', '1号首发 · 走路草21进化'), s('暴鲤龙', '2号核心 · 鲤鱼王20进化'), s('派拉斯特', '3号克制 · 抗水+克海星'), s('勇基拉', '4号高特攻 · 凯西进化'), s('拉达', '5号物攻 · 咬住打海星'), s('皮卡丘', '6号电系 · 收割残血')]
+                },
+                comboB: {
+                  title: '组合 B · 平民易成型过渡队', winRate: '~91%',
+                  logic: '抓走路草+派拉斯+皮卡丘+拉达，把 Buddy 给臭臭花速冲 Lv.24 即可。',
+                  order: [s('臭臭花', '1号首发 · 必须练到24'), s('派拉斯特', '2号副C · 月见山抓进化'), s('皮卡丘', '3号电系 · 森林抓'), s('拉达', '4号物攻 · 咬住输出'), s('巴大蝶', '5号补伤 · 虫克超能'), s('火恐龙', '6号位蹭经验(勿前排)')]
+                }
+              }
+            }
+          },
+          {
+            id: 'k3', tier: 1, title: '第3馆 · 马志士', badge: '橙色徽章', cap: 'Lv.30',
+            types: ['electric'], enemyTeam: '霹雳电球 Lv.26 · 皮卡丘 Lv.23 · 三合一磁怪 Lv.28 · 雷丘 Lv.30',
+            logicA: '地面系对马志士 4/4 全覆盖且免疫电系！三地鼠/尼多王/穿山王直接降维打击。',
+            logicB: '枯叶市旁地鼠洞穴直接抓三地鼠/地鼠，搭配月见山小拳石即可轻松零封。',
+            topPoolA: [s('三地鼠', '地鼠洞穴 · 免疫电+4×磁怪'), s('尼多王', '尼多朗进化 · 地毒高面板'), s('穿山王', '地面高物攻 · 极稳'), s('隆隆石', '小拳石进化 · 免电高物防'), s('尼多后', '高血量地面坦'), s('臭臭花', '抗电补刀')],
+            topPoolB: [s('三地鼠', '地鼠洞穴现抓 · 核心'), s('地鼠', '地鼠洞穴 · 备选地面'), s('隆隆石', '月见山小拳石进化'), s('穿山王', '4号路穿山鼠进化'), s('拉达', '常规物攻补刀'), s('暴鲤龙', '注意4×弱电仅作替补')]
+          },
+          {
+            id: 'k4', tier: 2, title: '第4馆 · 莉佳', badge: '彩虹徽章', cap: 'Lv.38',
+            types: ['grass'], enemyTeam: '蔓藤怪 Lv.31 · 派拉斯特 Lv.35 · 椰蛋树 Lv.34 · 大食花 Lv.38 · 霸王花 Lv.38',
+            customCombos: {
+              fire: {
+                starterNote: '✅ 喷火龙 36 级进化成型，火+飞双 4× 抗草，是本关权威评分绝对第 1！',
+                comboA: {
+                  title: '组合 A · 理论最高胜率队（权威评分 TOP）', winRate: '~99%',
+                  logic: '完全采用 pokecatchonline 莉佳权威榜：喷火龙+大嘴蝠+大比鸟+卡蒂狗，全队 5/5 克制！',
+                  order: [s('喷火龙', '1号首发 · 权威第1一穿五'), s('大嘴蝠', '2号副C · 4×抗草+飞克'), s('大比鸟', '3号飞行 · 36级进化高攻'), s('卡蒂狗', '4号火系 · 7/8号路抓'), s('风速狗/九尾', '5号火核 · 火之石进化'), s('巴大蝶', '6号虫飞 · 4×克椰蛋树')]
+                },
+                comboB: {
+                  title: '组合 B · 零石平民速推队', winRate: '~96%',
+                  logic: '喷火龙单核领衔，配合路边大嘴蝠、大比鸟与嘟嘟利，不用进化石也轻松通关。',
+                  order: [s('喷火龙', '1号首发 · 核心碾压'), s('大嘴蝠', '2号抗草 · 超音蝠进化'), s('大比鸟', '3号飞行 · 常规主力'), s('嘟嘟利', '4号高速飞行 · 物攻强'), s('卡蒂狗', '5号火系 · 补伤'), s('臭臭泥', '6号毒系 · 抗草耐打')]
+                }
+              },
+              grass: {
+                starterNote: '✅ 妙蛙花（草+毒）4× 抗草且面板高，入选 pokecatchonline 权威 TOP6，排中坚消耗！',
+                comboA: {
+                  title: '组合 A · 理论最高胜率队（权威评分 TOP）', winRate: '~97%',
+                  logic: '大嘴蝠+大比鸟+卡蒂狗前排速杀，妙蛙花 4× 抗草稳收残局。',
+                  order: [s('大嘴蝠', '1号首发 · 4×抗草+飞行'), s('大比鸟', '2号飞行 · 36级成型'), s('风速狗/卡蒂狗', '3号火核 · 5/5克制'), s('妙蛙花', '4号御三家 · 权威TOP6'), s('嘟嘟利', '5号高速飞行 · 高物攻'), s('九尾/六尾', '6号火系 · 补刀')]
+                },
+                comboB: {
+                  title: '组合 B · 平民稳健过渡队', winRate: '~93%',
+                  logic: '用大嘴蝠、大比鸟、巴大蝶搭配妙蛙花，都是前 3 馆顺手抓过的老熟人。',
+                  order: [s('大嘴蝠', '1号首发 · 极好抓'), s('大比鸟', '2号副C · 稳定输出'), s('卡蒂狗', '3号火系 · 7/8号路'), s('妙蛙花', '4号坦度 · 4×抗草'), s('巴大蝶', '5号虫飞 · 克椰蛋树'), s('臭臭泥', '6号毒系 · 收尾')]
+                }
+              },
+              water: {
+                starterNote: '⚠️ 水箭龟被莉佳草系 2× 克制！本关千万别放 1 号位，换火/飞主力先手清场。',
+                comboA: {
+                  title: '组合 A · 理论最高胜率队（避开水系弱点）', winRate: '~97%',
+                  logic: '大嘴蝠+大比鸟+风速狗/卡蒂狗三飞火核心先手清场，水箭龟后置或暂换。',
+                  order: [s('大嘴蝠', '1号首发 · 权威TOP2'), s('大比鸟', '2号飞行 · 稳定克制'), s('风速狗/卡蒂狗', '3号火系 · 5/5克制'), s('嘟嘟利', '4号高速飞行 · 高物攻'), s('九尾/火伊布', '5号火系 · 彩虹市伊布'), s('巴大蝶', '6号虫飞 · 克椰蛋树')]
+                },
+                comboB: {
+                  title: '组合 B · 平民速抓反制队', winRate: '~92%',
+                  logic: '前期顺手练的大嘴蝠+大比鸟+巴大蝶，再补彩虹市白送的伊布进化火伊布即可。',
+                  order: [s('大嘴蝠', '1号首发 · 抗草输出'), s('大比鸟', '2号副C · 飞行克制'), s('火伊布', '3号火核 · 彩虹市白送进化'), s('卡蒂狗', '4号火系 · 8号路抓'), s('巴大蝶', '5号补伤 · 克椰蛋树'), s('水箭龟', '6号位蹭经验(勿首发)')]
+                }
+              }
+            }
+          },
+          {
+            id: 'k5', tier: 2, title: '第5馆 · 阿桔', badge: '粉红徽章', cap: 'Lv.46',
+            types: ['poison'], enemyTeam: '瓦斯弹40×2 · 大嘴蝠41 · 臭臭泥42 · 摩鲁蛾41 · 双弹瓦斯46',
+            logicA: '依据 pokecatchonline 阿桔权威榜：钻角犀兽、呆壳兽、卡比兽、三合一磁怪、嘎啦嘎啦、穿山王评分最高！',
+            logicB: '超能系（胡地/呆壳兽/素利拍）全覆盖 6/6！搭配卡比兽和穿山王/三地鼠稳吃双弹瓦斯。',
+            topPoolA: [s('钻角犀兽', '权威第1 · 地面岩石极硬'), s('呆壳兽', '权威第2 · 超能6/6克毒'), s('卡比兽', '权威第3 · 剧情必遇高坦'), s('三合一磁怪', '权威第4 · 钢系免疫毒！'), s('嘎啦嘎啦', '权威第5 · 高攻地面'), s('穿山王', '权威第6 · 稳定地面')],
+            topPoolB: [s('呆壳兽', '超能+高物防 · 6/6克制'), s('卡比兽', '12/16号路必抓 · 超级肉'), s('胡地/勇基拉', '超能高爆发 · 秒毒系'), s('三地鼠', '地鼠洞穴老主力 · 地面'), s('尼多王', '抗毒+地面克制'), s('素利拍', '极好抓超能 · 稳健')]
+          },
+          {
+            id: 'k6', tier: 2, title: '第6馆 · 娜姿', badge: '金色徽章', cap: 'Lv.54',
+            types: ['psychic'], enemyTeam: '勇基拉48 · 魔墙人偶46 · 引梦貘人48 · 宝石海星48 · 摩鲁蛾48 · 胡地54',
+            logicA: '⚠️ 关都大卡点！依据 pokecatchonline 权威榜：卡比兽+暴鲤龙+飞天螳螂+凯罗斯+袋兽+三合一磁怪物攻压爆高特防！',
+            logicB: '娜姿全队物防极低且带宝石海星/摩鲁蛾，切忌上格斗/毒系！用卡比兽+暴鲤龙+高物攻手稳过。',
+            topPoolA: [s('卡比兽', '权威第1 · 超高特防+物攻'), s('暴鲤龙', '权威第2 · 咬碎+高面板'), s('飞天螳螂', '权威第3 · 虫系4/6克制'), s('凯罗斯', '权威第4 · 高物攻虫系'), s('袋兽', '权威第5 · 极硬物攻手'), s('三合一磁怪', '权威第6 · 抗超能+电海星')],
+            topPoolB: [s('卡比兽', '剧情必遇 · 绝对主力'), s('暴鲤龙', '高物攻+咬碎 · 稳吃'), s('钻角犀兽', '高物攻破防'), s('三合一磁怪', '抗超能+专杀宝石海星'), s('拉普拉斯', '西尔佛白送 · 高血量'), s('风速狗', '咬碎+高面板补刀')]
+          },
+          {
+            id: 'k7', tier: 2, title: '第7馆 · 夏伯', badge: '深红徽章', cap: 'Lv.62',
+            types: ['fire'], enemyTeam: '卡蒂狗55 · 小火马53 · 鸭嘴火兽57 · 九尾55 · 烈焰马55 · 风速狗62',
+            logicA: '依据 pokecatchonline 夏伯权威榜：暴鲤龙、水箭龟、钻角犀兽、快龙、巨钳蟹、呆壳兽全员 6/6 克制！',
+            logicB: '双子岛与海域全是水系，暴鲤龙+呆壳兽+拉普拉斯+钻角犀兽闭眼平推。',
+            topPoolA: [s('暴鲤龙', '权威第1 · 抗火+高水物攻'), s('钻角犀兽', '权威第3 · 岩地双克'), s('呆壳兽', '权威TOP6 · 极硬水系'), s('快龙', '权威第4 · 抗火超高面板'), s('巨钳蟹', '权威第5 · 高物攻水'), s('拉普拉斯', '西尔佛白送 · 血厚水系')],
+            topPoolB: [s('暴鲤龙', '必练主力 · 轻松一穿多'), s('拉普拉斯', '白送高面板 · 稳健'), s('呆壳兽', '极好抓 · 物防极高'), s('宝石海星', '高速高特攻水'), s('钻角犀兽', '岩地抗火克火'), s('水伊布', '伊布进化 · 血厚好养')]
+          },
+          {
+            id: 'k8', tier: 2, title: '第8馆 · 坂木', badge: '绿色徽章', cap: 'Lv.70',
+            types: ['ground'], enemyTeam: '独角犀牛63 · 三地鼠59 · 猫老大62 · 尼多后62 · 尼多王63 · 钻角犀兽70',
+            logicA: '水系 5/6、冰系 5/6、草系 4× 双杀犀牛一家！暴鲤龙+拉普拉斯+呆壳兽+宝石海星直接冲烂。',
+            logicB: '直接使用第 7 馆练好的水系主力，再补一只草系/冰系收尾即可，零额外练级成本！',
+            topPoolA: [s('暴鲤龙', '免地面+水5/6克制'), s('拉普拉斯', '水+冰双5/6覆盖！'), s('呆壳兽', '高物防+水超能克尼多'), s('宝石海星', '高速水+超能秒尼多一家'), s('椰蛋树', '草+超能克犀牛和尼多'), s('快龙', '免地面高面板收尾')],
+            topPoolB: [s('暴鲤龙', '延续第7馆主力'), s('拉普拉斯', '水冰双核极稳'), s('呆壳兽', '高物防硬吃地面'), s('水伊布', '高血量水系'), s('霸王花', '4×秒杀独角犀牛/钻角犀兽'), s('卡比兽', '高血万能补刀')]
+          },
+          {
+            id: 'k9', tier: 2, title: '关都宝可梦联盟', badge: '解锁超梦与团战', cap: 'Lv.83→95+',
+            types: ['ice', 'dragon'], enemyTeam: '科拿(83) · 希巴(88) · 菊子(91) · 阿渡(95) · 冠军青绿',
+            logicA: '联盟连战需全能六核：电打科拿5/6、超能打希巴4/6、冰打阿渡4/6（快龙4×），拉普拉斯+卡比兽+三合一磁怪/雷丘是公认通解！',
+            logicB: '零神兽平民通关班底：拉普拉斯+卡比兽+暴鲤龙+呆壳兽+雷丘/电击兽+钻角犀兽，全员拉满上限。',
+            topPoolA: [s('拉普拉斯', '冰+水专杀阿渡快龙与希巴大岩蛇'), s('三合一磁怪/雷丘', '电系打科拿5/6+阿渡暴鲤龙4×'), s('呆壳兽/胡地', '超能通杀希巴4/6与菊子'), s('卡比兽', '高特防万能联防与收割'), s('暴鲤龙', '高物攻+咬碎压制菊子/冠军'), s('快龙', '超高面板压阵收尾')],
+            topPoolB: [s('拉普拉斯', '西尔佛白送 · 联盟核心'), s('雷丘', '常磐皮卡丘进化 · 打科拿'), s('呆壳兽', '高物防超能 · 打希巴菊子'), s('暴鲤龙', '高面板万金油'), s('卡比兽', '剧情必抓 · 稳定换血'), s('风速狗/钻角犀兽', '补火/岩打击面')]
+          }
+        ]
+      },
+      {
+        id: 'johto',
+        name: '城都',
+        subtitle: '前中期偏难，警惕第 3 馆小茜与第 8 馆小椿',
+        stages: [
+          {
+            id: 'j1', tier: 1, title: '第1馆 · 阿速', badge: '飞翼徽章', cap: 'Lv.18',
+            types: ['flying'], enemyTeam: '波波 Lv.12 · 比比鸟 Lv.16',
+            logicA: '电系与岩石系全覆盖 2/2！小拳石抗飞行+岩石克制，咩利羊电系爆发极高。',
+            logicB: '桔梗市附近轻松抓小拳石/咩利羊，搭配火球鼠或小锯鳄稳推。',
+            topPoolA: [s('小拳石', '抗飞+岩石2× · 极稳'), s('咩利羊/茸茸羊', '电系2×高特攻'), s('大岩蛇', '桔梗市NPC喇叭芽换！'), s('火岩鼠/蓝鳄', '高面板御三家'), s('拉达', '常规物攻补刀'), s('大尾立', '前期高攻过渡')],
+            topPoolB: [s('小拳石', '46号路/黑暗洞穴必抓'), s('大岩蛇', '桔梗市喇叭芽交换'), s('咩利羊', '32号路抓'), s('嘟嘟/波波', '常规过渡'), s('拉达', '前期补刀'), s('超音蝠', '蹭经验')]
+          },
+          {
+            id: 'j2', tier: 1, title: '第2馆 · 阿笔', badge: '昆虫徽章', cap: 'Lv.24',
+            types: ['bug'], enemyTeam: '铁甲蛹 · 铁壳昆 · 飞天螳螂 Lv.24',
+            logicA: '岩石系 4× 秒杀王牌飞天螳螂！小拳石+大岩蛇+飞行/火系 0 压力过关。',
+            logicB: '沿用第 1 馆练好的小拳石/大岩蛇与比比鸟，基本不用重练。',
+            topPoolA: [s('隆隆石/小拳石', '4×秒飞天螳螂！'), s('大岩蛇', '超高物防+4×岩石'), s('比比鸟', '飞行2×克制全队'), s('大嘴蝠', '4×抗虫+飞行克制'), s('茸茸羊', '电系补伤打飞天螳螂'), s('蓝鳄', '高攻水系补刀')],
+            topPoolB: [s('小拳石', '核心4×克制'), s('比比鸟', '随处可抓 · 稳过'), s('大嘴蝠', '洞穴超音蝠进化'), s('大岩蛇', '桔梗市换取 · 肉盾'), s('拉达', '补刀'), s('咩利羊', '蹭经验')]
+          },
+          {
+            id: 'j3', tier: 1, title: '第3馆 · 小茜', badge: '标准徽章', cap: 'Lv.30',
+            types: ['normal'], enemyTeam: '皮皮 · 大奶罐 Lv.30（高防高伤滚动）',
+            logicA: '⚠️ 城都第一大卡点！格斗系是唯一弱点，赫拉克罗斯（撞树）与豪力（满金市换腕力）+高防岩系抗滚动最稳。',
+            logicB: '满金百货用催眠貘换 NPC 腕力（自带经验加成！），进化豪力直接首发打穿大奶罐。',
+            topPoolA: [s('赫拉克罗斯', '1号战神 · 格斗高面板'), s('豪力', '满金市换腕力进化 · 格斗'), s('隆隆石', '高物防硬抗滚动！'), s('电龙', '30级成型高特攻'), s('大岩蛇', '硬吃一般系+滚动'), s('大嘴蝠', '补伤消耗')],
+            topPoolB: [s('豪力', 'NPC交换极好拿 · 首发'), s('隆隆石', '前期老主力 · 抗滚动'), s('电龙', '咩利羊30级进化'), s('拉达', '高速磨血'), s('催眠貘', '高耐久补刀'), s('比比鸟', '收尾')]
+          },
+          {
+            id: 'j4', tier: 2, title: '第4馆 · 松叶', badge: '魅影徽章', cap: 'Lv.38',
+            types: ['ghost'], enemyTeam: '鬼斯 · 鬼斯通 · 耿鬼 Lv.38',
+            logicA: '一般系免疫幽灵 + 恶系/地面系（全队含毒系怕地面！）是最优解，卡比/拉达/大尾立+地面手稳杀。',
+            logicB: '缘朱市前抓猫头夜鹰（免疫鬼+超能招）与拉达（免疫鬼+咬碎），克制松叶极轻松。',
+            topPoolA: [s('猫头夜鹰', '免疫幽灵+念力克毒！'), s('黑鲁加/月伊布', '恶系抗鬼+2×克制'), s('三地鼠/隆隆岩', '地面2×克鬼毒'), s('拉达', '免疫幽灵+咬碎'), s('电龙', '高特防对攻'), s('大钢蛇', '高防地面压制')],
+            topPoolB: [s('猫头夜鹰', '咕咕进化极易抓 · 首发'), s('拉达', '免疫幽灵+咬碎'), s('隆隆石', '地面招式秒毒鬼'), s('电龙', '主力输出'), s('豪力', '注意别被超能打，备选'), s('暴鲤龙', '咬住+高面板')]
+          },
+          {
+            id: 'j5', tier: 2, title: '第5馆 · 阿四', badge: '打击徽章', cap: 'Lv.46',
+            types: ['fighting'], enemyTeam: '火爆猴 · 快泳蛙 Lv.46',
+            logicA: '超能系（太阳伊布/胡地/呆壳兽）+飞行系（叉字蝠/大比鸟）+电龙（克快泳蛙）组合胜率极高。',
+            logicB: '满金市伊布或缘朱市路线猫头夜鹰+叉字蝠+电龙即可轻松过关。',
+            topPoolA: [s('太阳伊布/胡地', '超能高爆发通杀'), s('电龙', '电系专克王牌快泳蛙'), s('叉字蝠', '4×抗格斗+高速飞行'), s('呆壳兽', '抗格斗+抗水+超能！'), s('大比鸟', '飞行主力'), s('猫头夜鹰', '飞行+超能双克')],
+            topPoolB: [s('叉字蝠', '大嘴蝠进化 · 极稳'), s('电龙', '打快泳蛙核心'), s('猫头夜鹰', '高特防飞超'), s('呆壳兽', '极硬超能水'), s('大比鸟', '飞行输出'), s('暴鲤龙', '威吓高面板')]
+          },
+          {
+            id: 'j6', tier: 2, title: '第6馆 · 阿蜜', badge: '钢铁徽章', cap: 'Lv.54',
+            types: ['steel'], enemyTeam: '小磁怪×2 · 大钢蛇 Lv.54',
+            logicA: '地面+火+格斗+水四系压制！火/格斗/地面直接熔化磁怪与大钢蛇，水系高特攻打大钢蛇极痛。',
+            logicB: '用红色暴鲤龙（愤怒之湖必得！）+豪力/赫拉克罗斯+地面主力稳推。',
+            topPoolA: [s('赫拉克罗斯', '格斗高攻破钢！'), s('红色暴鲤龙', '愤怒之湖必得 · 水克大钢蛇'), s('风速狗/九尾', '火系通杀全部钢系'), s('呆壳兽', '极高物防+水系特攻'), s('隆隆岩/沼王', '地面4×磁怪+2×大钢蛇'), s('豪力', '格斗补刀')],
+            topPoolB: [s('红色暴鲤龙', '剧情必得 · 极稳'), s('沼王', '乌波进化 · 地面+水双克'), s('豪力', 'NPC交换老主力'), s('呆壳兽', '水特攻克大钢蛇'), s('隆隆石', '地面输出'), s('电龙', '补刀')]
+          },
+          {
+            id: 'j7', tier: 2, title: '第7馆 · 柳伯', badge: '冰冻徽章', cap: 'Lv.62',
+            types: ['ice'], enemyTeam: '小海狮 · 白海狮 · 长毛猪 Lv.62',
+            logicA: '电龙专杀两只水冰海狮，格斗（赫拉克罗斯/豪力）+水/火打穿长毛猪！',
+            logicB: '沿用老主力电龙+红色暴鲤龙+豪力，基本零成本直接过关。',
+            topPoolA: [s('电龙', '电系秒白海狮/小海狮'), s('赫拉克罗斯', '格斗2×全队'), s('红色暴鲤龙', '水系克长毛猪+高面板'), s('风速狗/火伊布', '火系克长毛猪'), s('呆壳兽', '抗冰抗水+水系输出'), s('豪力', '格斗补刀')],
+            topPoolB: [s('电龙', '核心主力'), s('红色暴鲤龙', '克长毛猪'), s('豪力', '格斗全覆盖'), s('呆壳兽', '高耐久稳吃'), s('沼王', '水系克长毛猪'), s('大钢蛇', '钢系克冰')]
+          },
+          {
+            id: 'j8', tier: 2, title: '第8馆 · 小椿', badge: '升龙徽章', cap: '参考 Lv.70',
+            types: ['dragon'], enemyTeam: '哈克龙×3 · 刺龙王 Lv.70',
+            logicA: '⚠️ 城都高难关！拉普拉斯/长毛猪（冰系）专杀哈克龙，刺龙王仅弱龙/妖精，用高特防高面板硬吃或快龙对攻！',
+            logicB: '冰系清理 3 只哈克龙后，用红色暴鲤龙+电龙+拉普拉斯车轮压制刺龙王。',
+            topPoolA: [s('拉普拉斯', '冰系秒3只哈克龙+高血扛刺龙王'), s('快龙', '龙系2×克刺龙王！'), s('红色暴鲤龙', '冰牙+高面板换血'), s('电龙', '高特攻平A刺龙王'), s('赫拉克罗斯', '高物攻硬破刺龙王'), s('长毛猪', '冰系高物攻')],
+            topPoolB: [s('长毛猪', '冰之通路抓 · 秒哈克龙'), s('红色暴鲤龙', '老主力扛压'), s('电龙', '老主力补伤'), s('呆壳兽', '抗水+冰系招'), s('赫拉克罗斯', '硬刚刺龙王'), s('叉字蝠', '高速收尾')]
+          },
+          {
+            id: 'j9', tier: 2, title: '城都联盟 & 赤红', badge: '白银山终极战', cap: '参考 Lv.80+',
+            types: ['dragon', 'electric'], enemyTeam: '一树 · 阿桔 · 希巴 · 梨花 · 冠军阿渡(三快龙)',
+            logicA: '城都联盟最大威胁是冠军阿渡的三只快龙，带好强力冰系（拉普拉斯/长毛猪）+电龙+赫拉克罗斯基本通吃！',
+            logicB: '全城都一路养上来的 6 人王牌：红色暴鲤龙+电龙+赫拉克罗斯+拉普拉斯+呆壳兽+御三家。',
+            topPoolA: [s('拉普拉斯', '冰系4×秒阿渡三只快龙！'), s('电龙', '电系4×秒暴鲤龙+打一树'), s('赫拉克罗斯', '打梨花恶系+一树超能'), s('红色暴鲤龙', '高物攻万金油'), s('呆壳兽/太阳伊布', '打希巴格斗与阿桔毒'), s('快龙/班基拉斯', '高面板压阵')],
+            topPoolB: [s('红色暴鲤龙', '全程核心'), s('电龙', '全程核心'), s('长毛猪/拉普拉斯', '专杀阿渡龙系'), s('赫拉克罗斯/豪力', '打梨花恶系'), s('叉字蝠', '打希巴格斗'), s('沼王', '打阿桔毒+赤红皮卡丘')]
+          }
+        ]
+      },
+      {
+        id: 'hoenn',
+        name: '丰缘',
+        subtitle: '水跃鱼一统前期，后期备好电/草核心',
+        stages: [
+          {
+            id: 'h1', tier: 0, title: '第1馆 · 杜娟', badge: '岩石徽章', cap: 'Lv.18',
+            types: ['rock'], enemyTeam: '小拳石 Lv.13 · 朝北鼻 Lv.16',
+            logicA: '水/草/格斗全克！莲叶童子、蘑蘑菇、玛力露加上水跃鱼/木守宫闭眼过。',
+            logicB: '102号路抓莲叶童子/橡实果，橙华森林抓蘑蘑菇，火稚鸡升到 16 级进化力壮鸡学二连踢也能单刷！',
+            topPoolA: [s('莲叶童子/莲帽小童', '102路 · 水草双4×'), s('蘑蘑菇', '橙华森林 · 草系克制'), s('玛力露', '水系高血量'), s('力壮鸡', '火稚鸡16进化格斗'), s('懒人獭', '高攻补刀'), s('傲骨燕', '收尾')],
+            topPoolB: [s('蘑蘑菇', '橙华森林极好抓'), s('莲叶童子', '102路水草'), s('玛力露', '前期水系'), s('橡实果', '草系补位'), s('土居忍士', '补伤'), s('傲骨燕', '蹭经验')]
+          },
+          {
+            id: 'h2', tier: 1, title: '第2馆 · 藤树', badge: '拳击徽章', cap: '参考 Lv.24',
+            types: ['fighting'], enemyTeam: '腕力 · 幕下力士 Lv.24',
+            logicA: '飞行系（傲骨燕/大王燕）与超能/妖精（拉鲁拉丝/奇鲁莉安）、狩猎凤蝶 4× 抗格斗轻松秒推！',
+            logicB: '橙华森林刺尾虫进化狩猎凤蝶/毒粉蛾（4×抗格斗！），配合 104 路傲骨燕稳过。',
+            topPoolA: [s('大王燕/傲骨燕', '飞行2×高物攻'), s('奇鲁莉安', '拉鲁拉丝进化 · 超能妖精'), s('狩猎凤蝶', '4×抗格斗+飞行招'), s('毒粉蛾', '4×抗格斗+念力'), s('大嘴蝠', '4×抗格斗'), s('斗笠菇', '高攻对拼')],
+            topPoolB: [s('傲骨燕', '极易抓 · 核心首发'), s('狩猎凤蝶', '森林10级成型'), s('大嘴蝠', '石之洞穴抓'), s('勾魂眼', '石之洞穴 · 免疫格斗！'), s('奇鲁莉安', '102路抓'), s('莲帽小童', '补位')]
+          },
+          {
+            id: 'h3', tier: 1, title: '第3馆 · 铁旋', badge: '电力徽章', cap: '参考 Lv.30',
+            types: ['electric'], enemyTeam: '霹雳电球 · 三合一磁怪 · 雷电兽 Lv.30',
+            logicA: '沼跃鱼（水+地）免疫电且 4× 秒三合一磁怪！没选水跃鱼则用斗笠菇（格斗）+小拳石+铁掌力士打穿。',
+            logicB: '蘑蘑菇 23 级进化斗笠菇（抗电+格斗克磁怪！）+石之洞穴小拳石/幕下力士稳过。',
+            topPoolA: [s('斗笠菇', '抗电+格斗克磁怪！'), s('隆隆石', '石之洞穴 · 免电+4×磁怪'), s('铁掌力士', '石之洞穴幕下力士进化'), s('力壮鸡', '火斗双克三合一磁怪'), s('可多拉', '地面招式+高物防'), s('沙奈朵', '30级成型高特攻')],
+            topPoolB: [s('斗笠菇', '必练平民神宠'), s('隆隆石', '免疫电系'), s('铁掌力士', '24级进化高血高攻'), s('奇鲁莉安/沙奈朵', '高特攻输出'), s('大王燕', '收尾补刀'), s('莲帽小童', '抗电耗血')]
+          },
+          {
+            id: 'h4', tier: 2, title: '第4馆 · 亚莎 & 烟囱山', badge: '烈焰徽章', cap: '参考 Lv.38',
+            types: ['fire'], enemyTeam: '熔岩虫 · 呆火驼 · 煤炭龟 Lv.38',
+            logicA: '水系与地面系全覆盖！巨沼怪/暴鲤龙/乐天河童/玛力露丽+沙漠大颚蚁/隆隆岩碾压煤炭龟。',
+            logicB: '水系+地面老主力直接推平，连玛力露丽都能一穿三。',
+            topPoolA: [s('暴鲤龙', '高物攻水系碾压'), s('乐天河童', '水草抗火克火'), s('玛力露丽', '大力士水系极痛'), s('沙漠蜻蜓/大颚蚁', '地面2×全队'), s('隆隆岩', '岩地双克'), s('沙奈朵', '高特攻打低特防煤炭龟')],
+            topPoolB: [s('暴鲤龙', '极好成型'), s('玛力露丽', '前期玛力露进化'), s('莲帽小童/乐天河童', '水系克制'), s('隆隆石', '岩地输出'), s('大嘴鸥', '海边极易抓水飞'), s('铁掌力士', '厚脂肪抗火！')]
+          },
+          {
+            id: 'h5', tier: 2, title: '第5馆 · 千里', badge: '天平徽章', cap: '参考 Lv.46',
+            types: ['normal'], enemyTeam: '过动猿 · 直冲熊 · 请假王 Lv.46',
+            logicA: '⚠️ 丰缘大卡点！请假王面板恐怖，格斗双核（斗笠菇+火焰鸡/铁掌力士）+高物防钢岩（波士可多拉）硬吃最稳。',
+            logicB: '提前把斗笠菇和铁掌力士拉满 Lv.46，搭配波士可多拉/隆隆岩抗一般系伤害。',
+            topPoolA: [s('斗笠菇', '超高物攻格斗首发'), s('铁掌力士', '高血格斗核心'), s('波士可多拉', '4×抗一般系铁壁！'), s('沙奈朵', '高爆发补伤'), s('暴鲤龙', '高面板压血'), s('请假王', '以暴制暴')],
+            topPoolB: [s('斗笠菇', '必练主力'), s('铁掌力士', '24级就成型极稳'), s('可多拉/波士可多拉', '抗一般系肉盾'), s('隆隆石', '抗一般系'), s('大王燕', '高速补刀'), s('勾魂眼', '免疫一般系！')]
+          },
+          {
+            id: 'h6', tier: 2, title: '第6馆 · 娜琪', badge: '白羽徽章', cap: '参考 Lv.54',
+            types: ['flying'], enemyTeam: '大王燕 · 大嘴鸥 · 盔甲鸟 · 七夕青鸟 Lv.54',
+            logicA: '雷电兽（电系秒大嘴鸥4×与盔甲鸟）+冰系（4×秒七夕青鸟！）+波士可多拉（岩石克飞行）无解组合。',
+            logicB: '110号路落雷兽进化雷电兽，搭配带冰招的水系（巨沼怪/乐天河童/暴鲤龙）稳推。',
+            topPoolA: [s('雷电兽', '电系4×大嘴鸥+2×盔甲鸟'), s('冰鬼护/帝牙海狮', '冰系4×秒七夕青鸟！'), s('波士可多拉', '抗飞+岩石克制'), s('沙奈朵', '电/冰打击面广'), s('暴鲤龙', '冰牙+高面板'), s('火系/火焰鸡', '专杀盔甲鸟')],
+            topPoolB: [s('雷电兽', '110路极易抓 · 核心'), s('暴鲤龙', '冰系招打七夕青鸟'), s('波士可多拉', '岩石抗飞'), s('三合一磁怪', '新紫堇抓 · 抗飞电系'), s('沙奈朵', '主力特攻'), s('乐天河童', '带冰招补刀')]
+          },
+          {
+            id: 'h7', tier: 2, title: '第7馆 · 枫与南', badge: '心灵徽章', cap: '参考 Lv.62',
+            types: ['psychic', 'rock'], enemyTeam: '念力土偶 · 天然鸟 · 月石 · 太阳岩 Lv.62',
+            logicA: '水/草/恶/幽灵对全队几乎全覆盖！巨牙鲨（水+恶双克！）、暴鲤龙、阿勃梭鲁、乐天河童轻松秒杀。',
+            logicB: '用巨牙鲨/狡猾天狗+水系主力（暴鲤龙/乐天河童）直接一波冲掉月石和太阳岩。',
+            topPoolA: [s('巨牙鲨', '水+恶双2×全队！'), s('暴鲤龙', '咬碎+水系高爆发'), s('乐天河童', '水草双克月石/太阳岩'), s('阿勃梭鲁', '高物攻恶系'), s('沙奈朵', '暗影球+抗超能'), s('黑夜魔灵/诅咒娃娃', '幽灵2×克制')],
+            topPoolB: [s('暴鲤龙', '全程核心 · 水恶通吃'), s('巨牙鲨', '海上垂钓极易抓'), s('乐天河童', '前期老主力'), s('斗笠菇', '草系克月石太阳岩'), s('雷电兽', '咬碎+电打天然鸟'), s('大嘴鸥', '水系补位')]
+          },
+          {
+            id: 'h8', tier: 2, title: '第8馆 · 亚当 / 米可利', badge: '雨滴徽章', cap: '参考 Lv.70',
+            types: ['water'], enemyTeam: '爱心鱼 · 鲶鱼王 · 海魔狮 · 刺龙王 / 美纳斯 Lv.70',
+            logicA: '电+草双核必备！雷电兽+斗笠菇/乐天河童（草系 4× 秒鲶鱼王），沙奈朵妖精/超能处理刺龙王。',
+            logicB: '沿用雷电兽+斗笠菇+沙奈朵+乐天河童，抗水输出拉满。',
+            topPoolA: [s('雷电兽', '高速电系主C'), s('斗笠菇', '草系4×秒鲶鱼王+抗水'), s('乐天河童', '4×抗水+草系消耗'), s('沙奈朵', '打刺龙王与高特防美纳斯'), s('三合一磁怪', '高特攻电钢'), s('沙漠蜻蜓/暴飞龙', '龙系克刺龙王')],
+            topPoolB: [s('雷电兽', '核心电系'), s('斗笠菇', '核心草系'), s('乐天河童', '抗水肉盾'), s('沙奈朵', '主力特攻'), s('三合一磁怪', '补电输出'), s('暴鲤龙', '抗水高攻补刀')]
+          },
+          {
+            id: 'h9', tier: 2, title: '丰缘联盟 & 冠军大吾', badge: '解锁丰缘团战', cap: '参考 Lv.80+',
+            types: ['steel', 'dragon'], enemyTeam: '花月(恶) · 芙蓉(鬼) · 波妮(冰) · 源治(龙) · 冠军大吾(钢岩)',
+            logicA: '斗笠菇(打花月/波妮)+雷电兽(打波妮)+冰系/沙奈朵(打源治龙)+巨沼怪/暴鲤龙/沙漠蜻蜓(打大吾巨金怪)完美闭环！',
+            logicB: '丰缘最经典的 6 人梦之队：御三家+沙奈朵+斗笠菇+雷电兽+暴鲤龙+沙漠蜻蜓/帝牙海狮。',
+            topPoolA: [s('斗笠菇', '打花月恶系+波妮冰系'), s('帝牙海狮/冰鬼护', '冰系4×秒源治暴飞龙'), s('沙奈朵', '妖精打源治+打花月'), s('暴鲤龙', '咬碎打芙蓉+水克大吾岩'), s('沙漠蜻蜓/暴飞龙', '地面打大吾巨金怪+波士可多拉'), s('雷电兽', '打波妮水冰+大吾盔甲鸟')],
+            topPoolB: [s('斗笠菇', '全程战神'), s('沙奈朵', '全程核心'), s('雷电兽', '电系覆盖'), s('暴鲤龙', '高物攻万金油'), s('铁掌力士', '打花月+波妮+大吾'), s('波士可多拉/乐天河童', '补盲收尾')]
+          }
+        ]
+      },
+      {
+        id: 'sinnoh',
+        name: '神奥',
+        subtitle: '姆克鹰+伦琴猫+烈咬陆鲨铁三角，重点防竹兰',
+        stages: [
+          {
+            id: 's1', tier: 0, title: '第1馆 · 瓢太', badge: '煤炭徽章', cap: 'Lv.18',
+            types: ['rock'], enemyTeam: '小拳石 · 大岩蛇 · 头盖龙 Lv.18',
+            logicA: '水/草/格斗全克！草苗龟/波加曼、猛火猴(14级进化格斗！)、含羞苞、可达鸭、腕力全员轻松打穿。',
+            logicB: '207号路抓腕力或矿山外抓可达鸭/含羞苞，配合御三家稳赢。',
+            topPoolA: [s('猛火猴/腕力', '格斗2×全队'), s('可达鸭', '水系4×小拳石大岩蛇'), s('含羞苞', '草系4×小拳石大岩蛇'), s('小拳石', '抗岩+地面克制'), s('姆克鸟', '高速补刀'), s('勒克猫', '补伤')],
+            topPoolB: [s('腕力', '207路极易抓'), s('可达鸭', '矿山洞口抓'), s('含羞苞', '204路抓'), s('大牙狸', '前期过渡'), s('姆克鸟', '蹭经验'), s('小猫怪', '蹭经验')]
+          },
+          {
+            id: 's2', tier: 1, title: '第2馆 · 菜种', badge: '森林徽章', cap: '参考 Lv.24',
+            types: ['grass'], enemyTeam: '樱花宝 · 树林龟 · 罗丝雷朵 Lv.24',
+            logicA: '姆克鸟（飞行主力）+猛火猴/小火马+大嘴蝠（4×抗草！）直接碾压菜种。',
+            logicB: '百代森林顺手把姆克儿练到姆克鸟，加只大嘴蝠 0 难度过关。',
+            topPoolA: [s('姆克鸟', '神奥必练 · 飞行高物攻'), s('大嘴蝠', '4×抗草+飞行克制'), s('小火马', '神奥罕见火系 · 207路'), s('狩猎凤蝶', '4×抗草+虫飞'), s('勒克猫', '啃咬补伤'), s('豪力', '高攻收尾')],
+            topPoolB: [s('姆克鸟', '201路必抓 · 核心'), s('大嘴蝠', '洞穴随处抓'), s('狩猎凤蝶', '百代森林抓'), s('小火马', '207路火系'), s('毒粉蛾', '4×抗草'), s('大牙狸', '补位')]
+          },
+          {
+            id: 's3', tier: 1, title: '第3馆 · 梅丽莎', badge: '遗迹徽章', cap: '参考 Lv.30',
+            types: ['ghost'], enemyTeam: '夜骷颅 · 鬼斯通 · 梦妖魔 Lv.30',
+            logicA: '⚠️ 神奥第一个卡点！伦琴猫（30级进化+咬碎！）、姆克鸟（一般系免疫幽灵！）、大尾狸、黑鲁加/臭鼬噗完美反制。',
+            logicB: '把小猫怪拉到 30 级进化伦琴猫学咬碎，加免疫幽灵的姆克鸟与大尾狸稳稳拿下。',
+            topPoolA: [s('伦琴猫', '30级成型+咬碎2×！'), s('姆克鸟', '一般系免疫幽灵！'), s('黑鲁加/臭鼬噗', '恶系抗鬼+2×克制'), s('浮潜鼬', '高速咬碎输出'), s('暴鲤龙', '咬住+高面板'), s('大尾狸', '免疫幽灵+咬碎')],
+            topPoolB: [s('伦琴猫', '前期小猫怪进化 · 必练'), s('姆克鸟', '免疫幽灵核心'), s('浮潜鼬', '泳气鼬进化 · 高速咬碎'), s('暴鲤龙', '鲤鱼王20进化'), s('大尾狸', '极好抓免疫鬼'), s('海兔兽', '高血量水地')]
+          },
+          {
+            id: 's4', tier: 2, title: '第4馆 · 阿李', badge: '铺石徽章', cap: '参考 Lv.38',
+            types: ['fighting'], enemyTeam: '玛沙那 · 豪力 · 路卡利欧 Lv.38',
+            logicA: '姆克鹰（34级进化神奥战神！）秒前面两只，烈咬陆鲨/海兔兽/烈焰猴打钢格斗路卡利欧极痛！',
+            logicB: '姆克鹰+海兔兽+胡地/叉字蝠，打完顺手为后面两馆铺路。',
+            topPoolA: [s('姆克鹰', '34级质变 · 飞行碾压'), s('海兔兽', '地面2×克路卡利欧+血厚'), s('尖牙陆鲨/烈咬陆鲨', '迷幻洞窟抓 · 地面克制'), s('叉字蝠', '4×抗格斗+高速'), s('烈焰马', '火系2×路卡利欧'), s('胡地/沙奈朵', '超能高特攻')],
+            topPoolB: [s('姆克鹰', '全程核心'), s('海兔兽', '极易抓高血地面'), s('叉字蝠', '抗格斗稳打'), s('伦琴猫', '高攻补刀'), s('暴鲤龙', '抗格斗高面板'), s('隆隆石', '地面打路卡利欧')]
+          },
+          {
+            id: 's5', tier: 2, title: '第5馆 · 吉宪', badge: '湿地徽章', cap: '参考 Lv.46',
+            types: ['water'], enemyTeam: '暴鲤龙 · 沼王 · 浮潜鼬 Lv.46',
+            logicA: '伦琴猫（4×秒暴鲤龙+2×浮潜鼬）+罗丝雷朵（4×秒沼王+2×浮潜鼬）双核直接通关！',
+            logicB: '伦琴猫+罗丝雷朵/含羞苞进化+海兔兽抗水，轻松零压力。',
+            topPoolA: [s('伦琴猫', '电系4×秒暴鲤龙！'), s('罗丝雷朵', '草系4×秒沼王！'), s('自爆磁怪', '电钢高特攻'), s('沙奈朵', '电/草覆盖广'), s('海兔兽', '引水/高耐抗水'), s('姆克鹰', '高速物攻补刀')],
+            topPoolB: [s('伦琴猫', '老主力核心'), s('罗丝雷朵/毒蔷薇', '212路草系必带'), s('海兔兽', '抗水肉盾'), s('姆克鹰', '高攻收割'), s('暴鲤龙', '高面板换血'), s('路卡利欧', '钢格斗补伤')]
+          },
+          {
+            id: 's6', tier: 2, title: '第6馆 · 东瓜', badge: '矿山徽章', cap: '参考 Lv.54',
+            types: ['steel'], enemyTeam: '三合一磁怪 · 大钢蛇 · 护城龙 Lv.54',
+            logicA: '地面系 4× 双杀三合一磁怪与护城龙！烈咬陆鲨（48级进化！）+海兔兽+路卡利欧+暴鲤龙闭眼平推。',
+            logicB: '海兔兽（水+地双克全队！）+路卡利欧/豪力+暴鲤龙直接冲烂。',
+            topPoolA: [s('烈咬陆鲨', '48级成型 · 地面4×碾压！'), s('海兔兽', '水+地全覆盖 · 极稳'), s('路卡利欧', '格斗4×护城龙'), s('暴鲤龙', '水系克大钢蛇/护城龙'), s('烈焰马', '火系全克'), s('河马兽', '高物防地面')],
+            topPoolB: [s('海兔兽', '核心老主力'), s('暴鲤龙', '高物攻水系'), s('豪力/路卡利欧', '格斗破防'), s('烈焰马', '火系输出'), s('姆克鹰', '近身战格斗补刀'), s('伦琴猫', '蹭经验')]
+          },
+          {
+            id: 's7', tier: 2, title: '第7馆 · 小菘 & 反转世界', badge: '冰柱徽章', cap: '参考 Lv.62',
+            types: ['ice'], enemyTeam: '狃拉 · 长毛猪 · 暴雪王 · 雪妖女 Lv.62',
+            logicA: '火系 4× 秒暴雪王，钢/格斗（路卡利欧、烈焰猴、姆克鹰近身战）+伦琴猫（咬碎打雪妖女）轻松碾压。',
+            logicB: '注意烈咬陆鲨 4× 怕冰本关千万别首发！用路卡利欧+烈焰马/黑鲁加+自爆磁怪稳推。',
+            topPoolA: [s('路卡利欧', '钢+格斗通杀冰系！'), s('黑鲁加/烈焰马', '火4×暴雪王+恶克雪妖女'), s('自爆磁怪', '钢系抗冰克冰'), s('暴鲤龙', '高面板咬碎打雪妖女'), s('姆克鹰', '近身战爆发'), s('豪力', '格斗补刀')],
+            topPoolB: [s('路卡利欧', '钢铁岛白送蛋进化 · 核心'), s('烈焰马', '火系主攻'), s('暴鲤龙', '咬碎克雪妖女'), s('伦琴猫', '咬碎补伤'), s('姆克鹰', '近身战收割'), s('海兔兽', '岩石招补刀')]
+          },
+          {
+            id: 's8', tier: 2, title: '第8馆 · 电次', badge: '灯塔徽章', cap: '参考 Lv.70',
+            types: ['electric'], enemyTeam: '雷丘 · 双尾怪手 · 伦琴猫 · 电击魔兽 Lv.70',
+            logicA: '地面系免疫电且 2× 全场！烈咬陆鲨+海兔兽+河马兽三地面核直接平推。',
+            logicB: '烈咬陆鲨+海兔兽双核足以轻松通关，注意别首发暴鲤龙和姆克鹰。',
+            topPoolA: [s('烈咬陆鲨', '1号绝对主C · 免电秒推'), s('海兔兽', '免疫电系+高血量'), s('河马兽', '超高物防地面'), s('象牙猪', '地面+冰系极强'), s('路卡利欧', '打双尾怪手2×'), s('罗丝雷朵', '抗电补刀')],
+            topPoolB: [s('烈咬陆鲨', '必练主力'), s('海兔兽', '全程老主力'), s('河马兽', '214路抓进化'), s('路卡利欧', '格斗克双尾怪手'), s('罗丝雷朵', '抗电输出'), s('伦琴猫', '抗电补位')]
+          },
+          {
+            id: 's9', tier: 2, title: '神奥联盟 & 冠军竹兰', badge: '高难终极联盟', cap: '参考 Lv.82+',
+            types: ['ground', 'dragon'], enemyTeam: '阿柳(虫) · 菊野(地) · 大叶(火) · 悟松(超) · 冠军竹兰(烈咬陆鲨/美纳斯)',
+            logicA: '神奥最稳 6 人冠军班底：象牙猪/冰伊布（4×秒竹兰烈咬陆鲨！）+烈咬陆鲨+暴鲤龙+罗丝雷朵+路卡利欧+姆克鹰/波克基斯！',
+            logicB: '全神奥一路养成的经典 6 人组，打竹兰前务必把冰系/妖精手和草/电手拉满上限。',
+            topPoolA: [s('象牙猪/玛狃拉', '冰系4×秒杀竹兰烈咬陆鲨！'), s('烈咬陆鲨', '打大叶火+悟松青铜钟+竹兰路卡'), s('暴鲤龙', '打菊野地+大叶火+悟松'), s('罗丝雷朵', '打菊野+竹兰美纳斯/海兔兽'), s('波克基斯/沙奈朵', '妖精打竹兰花岩怪+烈咬'), s('路卡利欧/伦琴猫', '补盲与电系打美纳斯')],
+            topPoolB: [s('烈咬陆鲨', '核心王牌'), s('玛狃拉/象牙猪', '冰系专杀烈咬陆鲨'), s('暴鲤龙', '水恶万金油'), s('伦琴猫', '电系打美纳斯'), s('罗丝雷朵', '草系打菊野与海兔兽'), s('姆克鹰', '打阿柳虫与补刀')]
+          }
+        ]
+      },
+      {
+        id: 'unova',
+        name: '合众',
+        subtitle: '流氓鳄+龙头地鼠横扫中后期，节奏紧凑',
+        stages: [
+          {
+            id: 'u1', tier: 0, title: '第1馆 · 三曜道馆', badge: '三曜徽章', cap: 'Lv.18',
+            types: ['normal'], enemyTeam: '约克犬 + 针对你御三家属性的猴子（天桐/伯特/寇恩）',
+            customCombos: {
+              grass: {
+                starterNote: 'ℹ️ 对手为火系伯特（爆香猴），务必首发梦之遗址白送的冷水猴！',
+                comboA: {
+                  title: '组合 A · 理论最高胜率队', winRate: '~98%',
+                  logic: '梦之遗址白送的冷水猴专门 2× 克制伯特的爆香猴，小约克进化哈约克打约克犬极稳。',
+                  order: [s('冷水猴', '1号首发 · 梦之遗址白送2×'), s('哈约克', '2号主力 · 小约克16进化'), s('步哨鼠', '3号物攻 · 前期好抓'), s('扒手猫', '4号补伤'), s('豆豆鸽', '5号过渡'), s('藤藤蛇', '6号位后置避火')]
+                },
+                comboB: {
+                  title: '组合 B · 极速练级队', winRate: '~94%',
+                  logic: '把 Buddy 给冷水猴+哈约克双拉 Lv.18，其余随手带前期怪即可。',
+                  order: [s('冷水猴', '1号首发 · 克制爆香猴'), s('哈约克', '2号副C · 极高物攻'), s('小约克', '3号备选'), s('探探鼠', '4号磨血'), s('扒手猫', '5号补刀'), s('藤藤蛇', '6号蹭经验')]
+                }
+              },
+              fire: {
+                starterNote: 'ℹ️ 对手为水系寇恩（冷水猴），务必首发梦之遗址白送的花椰猴！',
+                comboA: {
+                  title: '组合 A · 理论最高胜率队', winRate: '~98%',
+                  logic: '花椰猴 2× 克制寇恩的冷水猴，炒炒猪（17级进化！）顺手打约克犬极痛。',
+                  order: [s('花椰猴', '1号首发 · 梦之遗址白送2×'), s('哈约克', '2号主力 · 16级高面板'), s('炒炒猪', '3号御三家 · 17级格斗克约克'), s('步哨鼠', '4号补伤'), s('扒手猫', '5号收尾'), s('豆豆鸽', '6号过渡')]
+                },
+                comboB: {
+                  title: '组合 B · 双核速通队', winRate: '~95%',
+                  logic: '花椰猴+炒炒猪双拉满 Lv.18，轻松通关。',
+                  order: [s('花椰猴', '1号首发 · 克制冷水猴'), s('炒炒猪', '2号副C · 格斗秒约克犬'), s('哈约克', '3号稳健输出'), s('探探鼠', '4号磨血'), s('豆豆鸽', '5号补刀'), s('扒手猫', '6号蹭经验')]
+                }
+              },
+              water: {
+                starterNote: 'ℹ️ 对手为草系天桐（花椰猴），务必首发梦之遗址白送的爆香猴！',
+                comboA: {
+                  title: '组合 A · 理论最高胜率队', winRate: '~98%',
+                  logic: '爆香猴 2× 克制天桐的花椰猴，哈约克与豆豆鸽（飞行克草）完美补刀。',
+                  order: [s('爆香猴', '1号首发 · 梦之遗址白送2×'), s('哈约克', '2号主力 · 16级高面板'), s('豆豆鸽', '3号飞行 · 2×克花椰猴'), s('双刃丸', '4号御三家 · 17级打约克'), s('步哨鼠', '5号补伤'), s('扒手猫', '6号收尾')]
+                },
+                comboB: {
+                  title: '组合 B · 极速过渡队', winRate: '~94%',
+                  logic: '爆香猴+豆豆鸽双克草，哈约克稳吃约克犬。',
+                  order: [s('爆香猴', '1号首发 · 克制花椰猴'), s('豆豆鸽', '2号飞行 · 极好抓'), s('哈约克', '3号主力'), s('双刃丸', '4号收割'), s('探探鼠', '5号磨血'), s('扒手猫', '6号蹭经验')]
+                }
+              }
+            }
+          },
+          {
+            id: 'u2', tier: 1, title: '第2馆 · 芦荟', badge: '基础徽章', cap: 'Lv.22',
+            types: ['normal'], enemyTeam: '哈约克 Lv.20 · 步哨鼠 Lv.22（注意报仇高爆发）',
+            logicA: '格斗系全覆盖 2/2！矢车森林外围抓投摔鬼/打击鬼（单阶段高面板！）+搬运小匠+炒炒猪直接碾压。',
+            logicB: '打击鬼/投摔鬼在矢车森林外围现抓即巅峰，配合石丸子（抗一般系防报仇秒杀）稳过！',
+            topPoolA: [s('打击鬼', '矢车森林外围 · 超高物攻首发！'), s('投摔鬼', '矢车森林外围 · 超高血防格斗'), s('搬运小匠', '矢车森林外围 · 格斗主力'), s('石丸子', '地下水脉洞穴 · 抗一般防报仇'), s('哈约克', '高物攻对拼'), s('斑斑马', '高速补刀')],
+            topPoolB: [s('投摔鬼/打击鬼', '抓到一只即可单刷！'), s('搬运小匠', '极好抓格斗'), s('石丸子', '抗一般系肉盾'), s('哈约克', '老主力'), s('元素猴', '1馆老主力补伤'), s('滚滚蝙蝠', '补位')]
+          },
+          {
+            id: 'u3', tier: 1, title: '第3馆 · 亚堤', badge: '甲虫徽章', cap: 'Lv.27',
+            types: ['bug'], enemyTeam: '车轮球 · 石居蟹 · 保姆虫 Lv.27',
+            logicA: '火系+飞行系 4× 双杀王牌保姆虫！火红不倒翁（4号路沙漠抓！）+咕咕鸽/心蝙蝠+石丸子（岩克虫）轻松过。',
+            logicB: '没选暖暖猪的话，4 号路抓火红不倒翁或用 2 馆的石丸子/打击鬼（岩招）稳推。',
+            topPoolA: [s('火红不倒翁', '4号路沙漠 · 极高物攻火系！'), s('咕咕鸽', '飞行4×秒保姆虫'), s('地幔岩', '25级进化 · 岩石2×全队'), s('打击鬼', '岩石系招+高面板'), s('心蝙蝠', '飞行+超能克车轮球'), s('哈约克', '高攻收割')],
+            topPoolB: [s('咕咕鸽', '豆豆鸽进化极易得'), s('地幔岩', '石丸子进化 · 极硬'), s('火红不倒翁', '4号路沙漠必抓'), s('爆香猴/元素猴', '1馆主力补位'), s('打击鬼', '高面板平推'), s('哈约克', '补刀')]
+          },
+          {
+            id: 'u4', tier: 1, title: '古代城堡 · 切连章节', badge: '沙漠强宠期', cap: 'Lv.32',
+            types: ['normal', 'ground'], enemyTeam: '剧情过渡强敌（顺路收齐合众最强双核）',
+            logicA: '本章最大价值是在 4 号路/沙漠度假地收下「混混鳄(流氓鳄)」与「火红不倒翁(达摩狒狒)」，在洞穴收「螺钉地鼠(龙头地鼠)」！',
+            logicB: '带着已成型的格斗+沙漠双核稳推剧情即可，零卡关压力。',
+            topPoolA: [s('混混鳄', '沙漠度假地 · 进化流氓鳄合众神宠！'), s('火红不倒翁', '沙漠度假地 · 35进化达摩狒狒'), s('龙头地鼠', '31级进化 · 合众推图天花板！'), s('打击鬼', '全程高面板'), s('地幔岩', '高防稳健'), s('哈约克', '均衡补刀')],
+            topPoolB: [s('混混鳄', '必抓主力'), s('龙头地鼠', '必抓主力'), s('打击鬼', '老主力'), s('哈约克', '老主力'), s('咕咕鸽', '飞行覆盖'), s('地幔岩', '抗伤')]
+          },
+          {
+            id: 'u5', tier: 2, title: '第4馆 · 小菊儿', badge: '伏特徽章', cap: '参考 Lv.38',
+            types: ['electric'], enemyTeam: '电飞鼠×2 · 雷电斑马 Lv.38',
+            logicA: '⚠️ 警惕电飞鼠免疫地面！龙头地鼠（带岩崩！）+地幔岩（岩石克电飞鼠）+混混鳄/达摩狒狒（35级进化！）完美破解。',
+            logicB: '地幔岩+龙头地鼠+混混鳄三地岩核，免疫电系直接压爆小菊儿！',
+            topPoolA: [s('龙头地鼠', '免疫电+岩崩秒电飞鼠+地震秒斑马！'), s('地幔岩', '岩石2×专杀电飞鼠'), s('混混鳄', '免疫电+咬碎打电飞鼠'), s('达摩狒狒', '35级成型超高物攻'), s('石居蟹/岩殿居蟹', '岩石克电飞鼠'), s('蓝蟾蜍', '水地免疫电')],
+            topPoolB: [s('龙头地鼠', '核心主力'), s('混混鳄', '老主力免疫电'), s('地幔岩', '岩石专克电飞鼠'), s('蓝蟾蜍', '矢车森林圆蝌蚪进化'), s('打击鬼', '高攻补刀'), s('长毛狗', '32级进化高面板')]
+          },
+          {
+            id: 'u6', tier: 2, title: '第5馆 · 菊老大', badge: '震动徽章', cap: '参考 Lv.46',
+            types: ['ground'], enemyTeam: '混混鳄 · 蓝蟾蜍 · 龙头地鼠 Lv.46',
+            logicA: '水/草/格斗全克！蓝蟾蜍/蟾蜍王、裙儿小姐/保姆虫（草系4×蓝蟾蜍！）、打击鬼/修建老匠（格斗2×龙头地鼠）轻松拿下。',
+            logicB: '把 2 馆老主力打击鬼/铁骨土人请回来，搭配水/草核心稳过龙头地鼠。',
+            topPoolA: [s('保姆虫/裙儿小姐', '草系4×秒蓝蟾蜍+2×混混鳄'), s('蟾蜍王', '水系克混混鳄与龙头地鼠'), s('打击鬼/修建老匠', '格斗2×龙头地鼠+混混鳄！'), s('流氓鳄', '40级进化 · 威吓地面内战'), s('胖嘟嘟', '水+幽灵高血量'), s('龙头地鼠', '高攻内战')],
+            topPoolB: [s('打击鬼', '老主力格斗核心'), s('蟾蜍王', '圆蝌蚪36级进化'), s('保姆虫', '矢车森林虫宝包进化'), s('流氓鳄', '40级成型主力'), s('长毛狗', '高物攻补刀'), s('天鹅/舞天鹅', '水飞免疫地')]
+          },
+          {
+            id: 'u7', tier: 2, title: '第6馆 · 风露', badge: '喷射徽章', cap: '参考 Lv.54',
+            types: ['flying'], enemyTeam: '心蝙蝠 · 高傲雉鸡 · 舞天鹅 Lv.54',
+            logicA: '电系（电蜘蛛/雷电斑马/麻麻鳗鱼王）4× 秒杀王牌舞天鹅且 2× 全场！岩石系地幔岩/龙头地鼠岩崩同步收割。',
+            logicB: '电气石洞穴必抓电电虫（36级进化电蜘蛛，复眼打雷极稳！），1 只即可几乎一穿三。',
+            topPoolA: [s('电蜘蛛', '电气石洞穴 · 4×秒舞天鹅+虫克心蝙蝠！'), s('麻麻鳗鱼王', '电气石洞穴 · 0弱点电系'), s('雷电斑马', '高速电系'), s('龙头地鼠', '抗飞+岩崩2×全队'), s('庞岩怪/地幔岩', '岩石高防克飞行'), s('流氓鳄', '咬碎克心蝙蝠')],
+            topPoolB: [s('电蜘蛛', '电气石洞穴极易抓 · 首发'), s('龙头地鼠', '全程王牌'), s('雷电斑马', '3号路斑斑马进化'), s('流氓鳄', '高攻收割'), s('达摩狒狒', '高爆发补刀'), s('冻原熊/几何雪花', '冰系克飞行')]
+          },
+          {
+            id: 'u8', tier: 2, title: '第7馆 · 哈奇库', badge: '冰柱徽章', cap: '参考 Lv.62',
+            types: ['ice'], enemyTeam: '双倍多多冰 · 几何雪花 · 冻原熊 Lv.62',
+            logicA: '火系（达摩狒狒/水晶灯火灵）+钢系（龙头地鼠）+格斗系（打击鬼/炎武王）全员 2× 暴打冰系！',
+            logicB: '全程主力达摩狒狒+龙头地鼠+打击鬼，基本一轮清场。',
+            topPoolA: [s('达摩狒狒', '超高物攻火系一穿三！'), s('龙头地鼠', '钢系2×冰系+高攻'), s('水晶灯火灵', '天堂之塔抓 · 极高特攻火'), s('打击鬼/修建老匠', '格斗2×全队'), s('双斧战龙', '格斗/岩招补刀'), s('电蜘蛛', '补伤')],
+            topPoolB: [s('达摩狒狒', '老主力火核'), s('龙头地鼠', '老主力钢核'), s('打击鬼', '老主力格斗'), s('水晶灯火灵', '特攻爆发'), s('地幔岩', '岩石克冰'), s('炎武王/长毛狗', '补位')]
+          },
+          {
+            id: 'u9', tier: 2, title: '第8馆 · 夏卡/艾莉丝 & 合众联盟', badge: '传说徽章 & 通关', cap: '参考 Lv.70→84+',
+            types: ['dragon'], enemyTeam: '第8馆双斧战龙 · 联盟婉龙(鬼)/越橘(恶)/嘉德丽雅(超)/连武(斗)',
+            logicA: '合众神仙六人组：流氓鳄（恶+地通杀鬼/超天王！）+龙头地鼠+双斧战龙（龙克8馆）+达摩狒狒/水晶灯火灵+打击鬼（克恶天王）+电蜘蛛/冰系！',
+            logicB: '全部由合众路上老主力组成，打第 8 馆让冰系/双斧战龙首发，打联盟让流氓鳄+打击鬼双核领衔！',
+            topPoolA: [s('双斧战龙', '吹寄洞穴牙牙进化 · 龙系破第8馆！'), s('流氓鳄', '恶+地通杀婉龙(鬼)与嘉德丽雅(超)！'), s('打击鬼/修建老匠', '格斗通杀越橘(恶)！'), s('水晶灯火灵/达摩狒狒', '爆发核心+打冠军虫/钢'), s('龙头地鼠', '钢地高物攻万金油'), s('几何雪花/冻原熊', '冰系打第8馆龙系')],
+            topPoolB: [s('流氓鳄', '合众第一通关王牌'), s('龙头地鼠', '全程绝对核心'), s('打击鬼', '打恶系天王核心'), s('达摩狒狒', '超高火物攻'), s('双斧战龙', '8馆+收割'), s('电蜘蛛', '补超能/飞行打击面')]
+          }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       3. Boss 页数据（神兽解锁 / 团战·世界Boss·对战塔）
+       ===================================================================== */
+
+    const LEGENDARIES = [
+      {
+        id: 'mewtwo', name: '超梦', region: 'kanto', regionName: '关都',
+        zone: '华蓝洞窟 (Cerulean Cave)', types: ['psychic'],
+        unlock: '通关关都宝可梦联盟即可解锁', weather: '任意天气',
+        comboA: {
+          title: '组合 A · 理论最高胜率队（权威评分）', winRate: '~96%',
+          logic: '超梦特攻极高但物防相对一般，用高特防/恶系物攻手前排压血，配合金蔓梅莓（1.2% → 1.8%）速刷。',
+          order: [s('卡比兽', '1号首发 · 超高特防硬吃'), s('暴鲤龙', '2号主力 · 咬碎+高物攻'), s('班基拉斯', '3号恶岩 · 免疫超能！'), s('黑鲁加', '4号恶火 · 免疫超能输出'), s('飞天螳螂', '5号虫系 · 2×克超能'), s('三合一磁怪', '6号钢系 · 抗超能收尾')]
+        },
+        comboB: {
+          title: '组合 B · 关都纯本地易凑队', winRate: '~91%',
+          logic: '无需跨区抓班基拉斯，直接沿用打完关都联盟的现成主力即可。',
+          order: [s('卡比兽', '1号首发 · 剧情必抓'), s('暴鲤龙', '2号主力 · 咬碎输出'), s('飞天螳螂', '3号虫系 · 狩猎区抓'), s('凯罗斯', '4号虫系 · 高物攻'), s('袋兽', '5号高面板 · 物攻换血'), s('呆壳兽', '6号超能 · 抗超能补刀')]
+        }
+      },
+      {
+        id: 'articuno', name: '急冻鸟', region: 'kanto', regionName: '关都',
+        zone: '双子岛 (Seafoam Islands)', types: ['ice', 'flying'],
+        unlock: '集齐关都全部冰系宝可梦', weather: '降雪 (Snow · 整点刷新)',
+        comboA: {
+          title: '组合 A · 理论最高胜率队（4×岩石速杀）', winRate: '~98%',
+          logic: '急冻鸟 4× 弱岩石！岩石+火/钢系既抗冰又打极痛，单场耗时最短。',
+          order: [s('班基拉斯', '1号首发 · 4×岩石秒杀'), s('钻角犀兽', '2号岩石 · 关都极强物攻'), s('隆隆岩', '3号岩石 · 4×克制'), s('风速狗', '4号火系 · 抗冰2×输出'), s('三合一磁怪', '5号电钢 · 抗冰电2×'), s('卡比兽', '6号收尾 · 高特防稳吃')]
+        },
+        comboB: {
+          title: '组合 B · 关都纯本地易凑队', winRate: '~93%',
+          logic: '关都老班底直接上：钻角犀兽+隆隆岩+风速狗+三合一磁怪即可稳刷。',
+          order: [s('钻角犀兽', '1号首发 · 4×岩石'), s('隆隆岩', '2号副C · 小拳石进化'), s('风速狗', '3号火系 · 抗冰输出'), s('三合一磁怪', '4号电钢 · 抗冰克飞'), s('鸭嘴火兽/九尾', '5号火系 · 补伤'), s('卡比兽', '6号收尾')]
+        }
+      },
+      {
+        id: 'zapdos', name: '闪电鸟', region: 'kanto', regionName: '关都',
+        zone: '无人发电厂 (Power Plant)', types: ['electric', 'flying'],
+        unlock: '在雷暴天气下集齐关都全部电系宝可梦', weather: '雷暴 (Thunderstorm · 整点刷新)',
+        comboA: {
+          title: '组合 A · 理论最高胜率队（冰岩压制）', winRate: '~97%',
+          logic: '闪电鸟免疫地面，只能用冰系和岩石系 2× 克制！地面岩石宠既免电又能岩石反打，性价比最高。',
+          order: [s('班基拉斯', '1号首发 · 岩石高面板'), s('象牙猪', '2号冰地 · 免电+冰2×！'), s('钻角犀兽', '3号地岩 · 免电+岩2×'), s('隆隆岩', '4号地岩 · 免电稳吃'), s('拉普拉斯', '5号冰系 · 高血量冰招'), s('卡比兽', '6号收尾 · 高特防')]
+        },
+        comboB: {
+          title: '组合 B · 关都纯本地易凑队', winRate: '~92%',
+          logic: '抓不到象牙猪/班基拉斯时，钻角犀兽+隆隆岩（免疫电系）+拉普拉斯稳吃雷暴发电厂。',
+          order: [s('钻角犀兽', '1号首发 · 免电+岩石'), s('隆隆岩', '2号副C · 免电+岩石'), s('拉普拉斯', '3号冰系 · 西尔佛白送'), s('迷唇姐/刺甲贝', '4号冰系 · 补伤'), s('卡比兽', '5号坦度 · 高特防'), s('化石翼龙', '6号高速 · 岩石收尾')]
+        }
+      },
+      {
+        id: 'moltres', name: '火焰鸟', region: 'kanto', regionName: '关都',
+        zone: '炽热洞窟 (Blazing Cave)', types: ['fire', 'flying'],
+        unlock: '集齐关都全部火系宝可梦', weather: '火山灰 (Ashfall · 整点刷新)',
+        comboA: {
+          title: '组合 A · 理论最高胜率队（4×岩石速杀）', winRate: '~98%',
+          logic: '火焰鸟 4× 弱岩石，水+岩系双抗火且高爆发，是三神鸟里最容易速刷的一只。',
+          order: [s('班基拉斯', '1号首发 · 抗火+4×岩石'), s('钻角犀兽', '2号地岩 · 抗火4×岩石'), s('暴鲤龙', '3号水系 · 抗火高物攻'), s('水箭龟', '4号水系 · 抗火稳健'), s('拉普拉斯', '5号水系 · 高血量'), s('呆壳兽', '6号水系 · 高防收尾')]
+        },
+        comboB: {
+          title: '组合 B · 关都纯本地易凑队', winRate: '~94%',
+          logic: '沿用打夏伯的关都水岩老主力即可零成本速刷。',
+          order: [s('钻角犀兽', '1号首发 · 4×岩石'), s('暴鲤龙', '2号核心 · 抗火水系'), s('隆隆岩', '3号岩石 · 4×秒杀'), s('拉普拉斯', '4号水系 · 稳健'), s('呆壳兽', '5号水系 · 补伤'), s('宝石海星', '6号高速 · 水系收尾')]
+        }
+      },
+      {
+        id: 'beasts', name: '城都三圣兽 (雷公/炎帝/水君)', region: 'johto', regionName: '城都',
+        zone: '城都特殊遭遇', types: ['electric', 'fire', 'water'],
+        unlock: '推进城都主线并留意特殊条件遭遇', weather: '视各自条件',
+        comboA: {
+          title: '组合 A · 理论最高胜率队（三属性全覆盖）', winRate: '~95%',
+          logic: '三圣兽分别是电/火/水单属性，按各自弱点准备地+水+电/草通用高配队，集齐是解锁凤王/洛奇亚的硬前置！',
+          order: [s('烈咬陆鲨', '1号首发 · 克雷公&炎帝'), s('巨沼怪', '2号水地 · 免电克炎帝'), s('暴鲤龙', '3号水系 · 抗水克炎帝'), s('闪电鸟/电龙', '4号电系 · 克水君'), s('罗丝雷朵', '5号草系 · 抗水电克水君'), s('班基拉斯', '6号高面板 · 万金油收尾')]
+        },
+        comboB: {
+          title: '组合 B · 城都本地通关主力队', winRate: '~90%',
+          logic: '直接用城都主线养起来的水电地面核心即可分别应付三只圣兽。',
+          order: [s('沼王', '1号水地 · 免电克炎帝'), s('红色暴鲤龙', '2号水系 · 高攻克炎帝'), s('电龙', '3号电系 · 克水君'), s('隆隆岩', '4号地面 · 克雷公&炎帝'), s('大竺葵/霸王花', '5号草系 · 克水君'), s('卡比兽', '6号高特防收尾')]
+        }
+      },
+      {
+        id: 'hooh', name: '凤王', region: 'johto', regionName: '城都',
+        zone: '铃铛塔 (Bell Tower)', types: ['fire', 'flying'],
+        unlock: '同时拥有城都三圣兽（雷公、炎帝、水君）', weather: '任意天气',
+        comboA: {
+          title: '组合 A · 理论最高胜率队（4×岩石速杀）', winRate: '~97%',
+          logic: '凤王特防极高，不要用纯特攻水系硬磨，优先上高物攻 4× 岩石系秒杀！',
+          order: [s('班基拉斯', '1号首发 · 抗火+4×岩石物攻'), s('钻角犀兽/超甲狂犀', '2号地岩 · 4×岩石'), s('隆隆岩', '3号岩石 · 4×输出'), s('暴鲤龙', '4号水系 · 抗火高物攻'), s('巨沼怪', '5号水地 · 抗火稳健'), s('闪电鸟/电龙', '6号电系 · 2×收尾')]
+        },
+        comboB: {
+          title: '组合 B · 城都关都易凑队', winRate: '~92%',
+          logic: '隆隆岩+钻角犀兽+红色暴鲤龙三物攻核配合电龙稳刷铃铛塔。',
+          order: [s('钻角犀兽', '1号首发 · 4×岩石'), s('隆隆岩', '2号副C · 4×岩石'), s('红色暴鲤龙', '3号水系 · 抗火物攻'), s('电龙', '4号电系 · 2×飞行'), s('水箭龟/大力鳄', '5号水系 · 补伤'), s('卡比兽', '6号收尾')]
+        }
+      },
+      {
+        id: 'lugia', name: '洛奇亚', region: 'johto', regionName: '城都',
+        zone: '漩涡列岛 (Whirl Islands)', types: ['psychic', 'flying'],
+        unlock: '同时拥有城都三圣兽（雷公、炎帝、水君）', weather: '任意天气',
+        comboA: {
+          title: '组合 A · 理论最高胜率队（物攻恶岩电冰）', winRate: '~96%',
+          logic: '洛奇亚双防极厚且抗格斗/超能，班基拉斯（恶+岩双克+免疫超能！）是绝对第一首发。',
+          order: [s('班基拉斯', '1号首发 · 免超+恶岩双2×！'), s('闪电鸟', '2号电飞 · 2×特攻输出'), s('自爆磁怪', '3号电钢 · 抗超抗飞电2×'), s('象牙猪/玛狃拉', '4号冰恶 · 物攻2×克制'), s('电龙', '5号电系 · 稳健输出'), s('暴鲤龙', '6号咬碎 · 高面板收尾')]
+        },
+        comboB: {
+          title: '组合 B · 城都关都易凑队', winRate: '~90%',
+          logic: '没有班基拉斯和神鸟时，用三合一磁怪+电龙+咬碎暴鲤龙+冰系硬耗。',
+          order: [s('三合一磁怪', '1号首发 · 抗超抗飞电2×'), s('电龙', '2号电系 · 城都主力'), s('红色暴鲤龙', '3号咬碎 · 高物攻'), s('长毛猪/拉普拉斯', '4号冰系 · 2×飞行'), s('黑鲁加/月伊布', '5号恶系 · 免超能'), s('卡比兽', '6号高特防收尾')]
+        }
+      },
+      {
+        id: 'groudon', name: '固拉多', region: 'hoenn', regionName: '丰缘',
+        zone: '丰缘神兽区', types: ['ground'],
+        unlock: '集齐图鉴 #386 之前全部地面系与火系宝可梦', weather: '晴朗/对应条件',
+        comboA: {
+          title: '组合 A · 理论最高胜率队（特攻水草冰）', winRate: '~97%',
+          logic: '固拉多物防极高、特防偏低，优先上水/草高特攻手（乐天河童、盖欧卡/拉普拉斯、罗丝雷朵）打特防！',
+          order: [s('乐天河童', '1号首发 · 水草双克+抗地'), s('拉普拉斯', '2号水冰 · 高血高特攻'), s('罗丝雷朵', '3号草系 · 超高特攻'), s('巨沼怪', '4号水系 · 丰缘老主力'), s('斗笠菇', '5号草系 · 抗地高物攻'), s('暴鲤龙', '6号水飞 · 免疫地面收尾')]
+        },
+        comboB: {
+          title: '组合 B · 丰缘通关老班底', winRate: '~92%',
+          logic: '直接沿用打丰缘第 8 馆和联盟的水草主力队，零额外练级。',
+          order: [s('暴鲤龙', '1号首发 · 免地+水2×'), s('乐天河童', '2号抗地 · 水草输出'), s('斗笠菇', '3号草系 · 抗地高攻'), s('巨沼怪/美纳斯', '4号水系 · 稳健'), s('大嘴鸥', '5号水飞 · 免地克地'), s('蜥蜴王', '6号高速 · 草系收尾')]
+        }
+      },
+      {
+        id: 'kyogre', name: '盖欧卡', region: 'hoenn', regionName: '丰缘',
+        zone: '丰缘神兽区', types: ['water'],
+        unlock: '集齐图鉴 #386 之前全部水系与冰系宝可梦', weather: '雨天/对应条件',
+        comboA: {
+          title: '组合 A · 理论最高胜率队（电草物攻破防）', winRate: '~96%',
+          logic: '盖欧卡特攻与特防极高、物防较低，斗笠菇（抗水+高物攻草）与闪电鸟/自爆磁怪表现最佳！',
+          order: [s('斗笠菇', '1号首发 · 抗水+超高物攻草！'), s('闪电鸟', '2号电系 · 高面板输出'), s('罗丝雷朵', '3号草系 · 抗水高特攻'), s('自爆磁怪', '4号电钢 · 高特攻电系'), s('雷电兽', '5号电系 · 丰缘高速'), s('乐天河童', '6号水草 · 4×抗水消耗')]
+        },
+        comboB: {
+          title: '组合 B · 丰缘通关老班底', winRate: '~91%',
+          logic: '用丰缘通关队伍里的斗笠菇+雷电兽+乐天河童+三合一磁怪即可稳刷。',
+          order: [s('斗笠菇', '1号首发 · 物攻草核心'), s('雷电兽', '2号电系 · 丰缘主力'), s('乐天河童', '3号4×抗水 · 稳健消耗'), s('三合一磁怪', '4号电系 · 新紫堇抓'), s('蜥蜴王', '5号高速 · 抗水草系'), s('电龙', '6号电系 · 收尾')]
+        }
+      },
+      {
+        id: 'rayquaza', name: '烈空坐', region: 'hoenn', regionName: '丰缘',
+        zone: '天空之柱 (Sky Pillar)', types: ['dragon', 'flying'],
+        unlock: '同时拥有固拉多与盖欧卡', weather: '任意天气',
+        comboA: {
+          title: '组合 A · 理论最高胜率队（4×冰系速杀）', winRate: '~98%',
+          logic: '烈空坐 4× 弱冰系！全队优先塞满高耐久或高爆发冰系打手，单场秒杀效率极高。',
+          order: [s('象牙猪', '1号首发 · 4×冰系超高物攻'), s('拉普拉斯', '2号冰系 · 高血抗压4×'), s('玛狃拉', '3号冰系 · 极速高攻4×'), s('帝牙海狮', '4号冰系 · 丰缘高血坦4×'), s('冰鬼护', '5号冰系 · 4×输出'), s('班基拉斯', '6号岩石 · 2×飞行收尾')]
+        },
+        comboB: {
+          title: '组合 B · 丰缘/关都易凑队', winRate: '~93%',
+          logic: '抓不到象牙猪时，丰缘的帝牙海狮+冰鬼护+沙奈朵（妖精2×）+拉普拉斯轻松拿下。',
+          order: [s('帝牙海狮', '1号首发 · 丰缘极易抓4×冰'), s('拉普拉斯', '2号冰系 · 高耐久4×'), s('冰鬼护', '3号冰系 · 浅滩洞穴抓'), s('沙奈朵', '4号妖精 · 2×克龙系'), s('波士可多拉', '5号钢岩 · 抗飞抗龙+岩2×'), s('暴飞龙', '6号龙系 · 补刀收尾')]
+        }
+      }
+    ];
+
+    const ENDGAME_BOSSES = [
+      {
+        id: 'arceus',
+        icon: '🌟', title: '世界 Boss：阿尔宙斯 (Arceus)', tag: '全服破盾 · 24h限时1%捕获',
+        summary: 'Poke\'Catch 最高规格的世界 Boss，全服共享护盾 + 破盾后 24 小时捕获窗口。',
+        points: [
+          '<strong>每日 3 次进攻必须用 3 支完全不同的队伍</strong>：共需 18 只不重复主力！',
+          '<strong>反击冲击波</strong>：攻击会蓄满阿尔宙斯反击槽，满槽释放冲击波清场，因此出战顺序按<strong>爆发伤害从高到低</strong>排布。',
+          '<strong>24 小时捕获铁律</strong>：全服破盾后可无限挑战，固定 <strong>1%</strong> 捕获率，<strong>不可用树果且不触发大师球保底</strong>，每版本限抓 1 只。',
+          '<strong>形态石板</strong>：通过<strong>地下探险 (Underground)</strong> 挖掘解锁各属性形态。'
+        ],
+        combos: [
+          {
+            title: '破盾第 1 队 · 极速爆发主力队（18宠不重复）', winRate: '伤害 T0',
+            logic: '优先把全游戏面板与爆发最高的一线神兽/准神放第 1 队，在反击冲击波前打满伤害！',
+            order: [s('烈咬陆鲨', '1号爆发 · 地面龙极高物攻'), s('超梦', '2号特攻 · 面板天花板'), s('快龙', '3号全能 · 准神超高面板'), s('龙头地鼠', '4号物攻 · 极速爆发输出'), s('暴飞龙', '5号高攻 · 龙系爆发'), s('流氓鳄', '6号收尾 · 恶地高伤')]
+          },
+          {
+            title: '破盾第 2 队 · 双核重装补伤队', winRate: '伤害 T1',
+            logic: '第 2 次进攻不可与第 1 队重复，用班基拉斯+巨沼怪+路卡利欧+暴鲤龙接管高输出。',
+            order: [s('班基拉斯', '1号核心 · 准神高耐久输出'), s('巨沼怪', '2号水地 · 高面板稳健'), s('路卡利欧', '3号格斗 · 克制一般形态！'), s('暴鲤龙', '4号物攻 · 稳定爆发'), s('沙奈朵', '5号特攻 · 高特攻输出'), s('闪电鸟', '6号神鸟 · 高速特攻收尾')]
+          },
+          {
+            title: '破盾第 3 队 · 平民高伤替补队', winRate: '伤害 T2',
+            logic: '第 3 次进攻凑齐剩余 6 只高爆发主力，达摩狒狒与双斧战龙物攻极其恐怖。',
+            order: [s('达摩狒狒', '1号爆发 · 超高火物攻'), s('双斧战龙', '2号龙系 · 147超高物攻'), s('风速狗', '3号火核 · 面板优秀'), s('伦琴猫', '4号电系 · 稳定输出'), s('罗丝雷朵', '5号草系 · 高特攻'), s('卡比兽', '6号收尾 · 高血量换血')]
+          }
+        ]
+      },
+      {
+        id: 'raids',
+        icon: '🔥', title: '地区团战 Raids & 每日 150 球保底', tag: '过联盟解锁 · 每日闪光Boss',
+        summary: '通关该地区联盟解锁，支持单人与好友异步协力。',
+        points: [
+          '<strong>每日闪光 Boss 团战</strong>：每天 1 次闪光 Boss 机会，记得上线打。',
+          '<strong>大师球保底条 (Master Ball Gauge)</strong>：每日第 <strong>150 次投球必定捕获成功</strong>！可以把最难抓的神兽留到快满 150 球时去撞。',
+          '<strong>绑定云存档</strong>：绑定 Google / Discord 账号才能解锁好友协力团战、排行榜与防丢档。'
+        ],
+        combos: [
+          {
+            title: '组合 A · 泛用高爆发团战通用队', winRate: '~96%',
+            logic: '团战 Boss 属性多变，用超能+地龙+电飞+水+格斗+恶岩 6 系联防通吃大部分团战。',
+            order: [s('超梦', '1号泛用 · 最高特攻压制'), s('烈咬陆鲨', '2号核心 · 地面龙高物攻'), s('闪电鸟', '3号电飞 · 高速打击水/飞'), s('暴鲤龙', '4号水系 · 抗压高物攻'), s('路卡利欧', '5号钢斗 · 针对岩/钢/冰/恶'), s('班基拉斯', '6号恶岩 · 针对超能/鬼/飞')]
+          },
+          {
+            title: '组合 B · 零神兽平民高胜率团战队', winRate: '~91%',
+            logic: '还没抓到超梦/闪电鸟前，用各地区最易获取的准神与强力通关宠即可稳刷团战。',
+            order: [s('暴鲤龙', '1号首发 · 鲤鱼王进化万金油'), s('烈咬陆鲨/快龙', '2号准神 · 核心输出'), s('龙头地鼠', '3号钢地 · 高物攻破盾'), s('沙奈朵', '4号超能妖 · 打击龙/斗'), s('达摩狒狒', '5号火系 · 极高爆发'), s('罗丝雷朵', '6号草系 · 针对水/地Boss')]
+          }
+        ]
+      },
+      {
+        id: 'tower',
+        icon: '🗼', title: '对战塔 (Battle Tower) & 闪光蛋', tag: '每周重置 · 80/150/200层大奖',
+        summary: '全服同图周常爬塔，检验你整个 PC 箱的“板凳深度”。',
+        points: [
+          '<strong>PC 箱全员不回血车轮战</strong>：按战力从强到弱自动上阵，层间不回血！多养不同属性的 Lv.100 主力收益最大。',
+          '<strong>里程碑奖励</strong>：BP 可换树果和糖果；冲到 <strong>第 80 / 150 / 200 层</strong> 直接送 <strong>闪光蛋 (Shiny Egg)</strong>！'
+        ],
+        combos: [
+          {
+            title: '组合 A · 最值得优先拉 Lv.100 爬塔王牌', winRate: '冲200层',
+            logic: '对战塔按战力从强到弱全箱自动出战，优先把这些高血高攻、少弱点的多面手升满 Lv.100。',
+            order: [s('超梦', '1号头阵 · 高面板连穿数层'), s('烈咬陆鲨', '2号王牌 · 地龙打击面极广'), s('班基拉斯', '3号重坦 · 双防高续航强'), s('暴鲤龙', '4号主力 · 高攻抗性好'), s('巨沼怪', '5号铁壁 · 仅弱草极难被秒'), s('卡比兽', '6号血牛 · 超级耐打耗血')]
+          },
+          {
+            title: '组合 B · 量产板凳深度队（冲 80/150 层）', winRate: '冲150层',
+            logic: '平时挂机把这些好抓的强力宠多留几只拉到 Lv.100 放箱子里，能大幅拉高爬塔层数。',
+            order: [s('拉普拉斯', '1号高血 · 冰水双核耐打'), s('呆壳兽', '2号物盾 · 极难倒下'), s('路卡利欧', '3号爆发 · 钢斗抗性多'), s('沙奈朵', '4号特攻 · 高特防输出'), s('龙头地鼠', '5号高攻 · 钢系抗性多'), s('伦琴猫/电龙', '6号电系 · 清理水/飞怪')]
+          }
+        ]
+      },
+      {
+        id: 'underground',
+        icon: '⛏️', title: '地下探险 & 精英阶级 (Rank I–V)', tag: 'Lv.100 突破最高 +75% 属性',
+        summary: '满级 Lv.100 后继续变强的唯一核心途径。',
+        points: [
+          '<strong>挖宝石升阶</strong>：派队进地下探险挖宝石，给 Lv.100 宝可梦升阶 Rank I → V，<strong>每阶全属性 +15%（满阶 +75%）</strong>！',
+          '<strong>精英阶级 (Elite Tiers)</strong>：过往联盟与神兽强化至 Lv.100、Rank I–V 的终局挑战。'
+        ],
+        combos: [
+          {
+            title: '组合 A · 地下宝石最优先升 Rank V 梯队', winRate: '全属性+75%',
+            logic: '宝石资源珍贵，优先喂给在世界 Boss、神兽区、对战塔和精英联盟都能上场的万金油核心。',
+            order: [s('超梦', '第1优先 · 泛用输出天花板'), s('烈咬陆鲨', '第2优先 · 推图/Boss/塔全勤'), s('班基拉斯', '第3优先 · 刷超梦/三鸟/洛奇亚'), s('暴鲤龙', '第4优先 · 性价比最高主力'), s('快龙', '第5优先 · 全能准神面板'), s('路卡利欧', '第6优先 · 打阿尔宙斯/钢岩冰')]
+          },
+          {
+            title: '组合 B · 专项速刷 / 平民高性价比升阶梯队', winRate: '成型极快',
+            logic: '如果你主要靠这几只打精英联盟和日常团战，先把它们升到 Rank II–III 性价比最高。',
+            order: [s('巨沼怪', '1号水地 · 几乎无盲点'), s('龙头地鼠', '2号钢地 · 清怪速度极快'), s('沙奈朵', '3号超妖 · 打龙/格斗极稳'), s('风速狗', '4号火系 · 高面板火核心'), s('闪电鸟', '5号电飞 · 清海路与水Boss'), s('拉普拉斯', '6号冰水 · 专杀龙系精英')]
+          }
+        ]
+      }
+    ];
+
+    const BERRIES_AND_RES = [
+      { name: '蔓梅莓 (Razz Berry)', effect: '捕获率 ×1.25（持续 1 小时）', advice: '抓御三家、稀有怪（10%~20% 档）时性价比高。' },
+      { name: '金色蔓梅莓 (Golden Razz Berry)', effect: '捕获率 ×1.5（持续 1 小时）', advice: '强烈建议留给神兽区（1.2% → 1.8%）或极稀有闪光目标，别浪费在 60% 封顶普通怪上！' },
+      { name: '谜芝果 (Enigma Berry)', effect: '该地区「未捕获宝可梦」遭遇率 ×3', advice: '冲地区满图鉴（解锁三神鸟/固拉多/盖欧卡或双倍闪光率）的神器！' },
+      { name: '星桃果 (Starf Berry)', effect: '该地区闪光遭遇率 ×2', advice: '配合「已完成地区满图鉴 (×2)」叠加，将闪光率从 1/2048 推至最高 1/512！' },
+      { name: '培育屋 (Day Care) & 孵蛋器', effect: '入口：Activities → Day Care', advice: '搭配百变怪可孵出另外两只御三家；平时保持孵蛋器满转。' },
+      { name: '黑市现状 & 在线交易铁律', effect: '经典黑市已关闭，改为玩家交易', advice: '普通怪只能同稀有度互换、闪光只能换同稀有度闪光、神兽不可交易。' }
+    ];
+
+    const WIKI_FAQ = [
+      { q: '为什么我的宝可梦刷怪不涨经验了？', a: '因为达到了<strong>当前道馆的等级上限（Level Cap）</strong>！必须去宝可梦中心按本工具给出的「1→6 号位克制阵容」换人打赢当前道馆主，才能解锁下一档等级上限。' },
+      { q: 'Poke\'Catch 自动战斗按什么选招与计算胜率？', a: '每场战斗约 <strong>2.8 秒</strong>，宝可梦自动释放当前学会的<strong>最强招式</strong>。社区权威克制公式为 <code>伤害 × 血量 ÷ 承伤</code>，因此高面板 + 属性双倍克制 + 抗对手属性的首发胜率最高。' },
+      { q: '伙伴（Buddy）有什么用？', a: '队伍卡片上设为伙伴（灰球图标）可获 <strong>+30% 经验加成</strong>。建议一直挂给「下一关 1 号位主力」速冲等级上限。' },
+      { q: '为什么换了队伍没生效？', a: 'PC 箱换队需要队伍走到<strong>宝可梦中心（Pokémon Center）</strong>时才会正式生效。' },
+      { q: '离线挂机怎么算收益？', a: '关闭网页后最多后台挂机 <strong>8 小时</strong>，经验为在线的一半，单次离线单宠<strong>最多升 12 级</strong>（仍受等级上限限制）。' },
+      { q: '闪光宝可梦有属性加成吗？', a: '有！闪光<strong>全属性永久 +10%</strong>，捕获率与普通形态相同。基础 1/2048 → 满地区图鉴 1/1024 → 叠星桃果最高 1/512。' },
+      { q: '存档会丢吗？', a: '默认存本地缓存，清缓存会丢档！务必绑定 <strong>Google 或 Discord 账号</strong>开启云存档。' }
+    ];
+
+    const OFFLINE_CHECKS = [
+      { id: 'oc1', text: '主力队伍还没顶到当前道馆的等级上限（顶上限离线不涨经验）' },
+      { id: 'oc2', text: 'Buddy（+30% 经验伙伴）已设给下一关推荐组合的 1 号位主力' },
+      { id: 'oc3', text: '已在宝可梦中心确认换队生效，当前路线稳赢不翻车' },
+      { id: 'oc4', text: '记住离线最多累计 8 小时、单宠最多升 12 级，到点上线收菜' }
+    ];
+
+    /* =====================================================================
+       4. 状态持久化
+       ===================================================================== */
+    const STORAGE_KEY = 'pokecatch_guide_v2';
+    const defaultState = {
+      theme: 'light',
+      tab: 'home',
+      regionId: 'kanto',
+      starters: { kanto: 'grass', johto: 'water', hoenn: 'water', sinnoh: 'fire', unova: 'fire' },
+      bossSub: 'legendary',
+      bossLegendRegion: 'all',
+      activeTool: null,
+      doneStages: {},
+      doneLegendaries: {},
+      offlineChecks: {},
+      teamTypes: [['water', ''], ['fire', ''], ['electric', ''], ['ground', ''], ['ice', ''], ['fighting', '']],
+      teamRegion: 'kanto',
+      notes: [
+        { id: 'n1', text: '把下一关 1 号位克制主力设为 Buddy (+30% 经验)', done: false },
+        { id: 'n2', text: '绑定 Google / Discord 云存档防丢失', done: false }
+      ]
+    };
+
+    let state = loadState();
+    let typeSel = { t1: 'grass', t2: '' };
+    let calcState = { baseRate: 45, isFixed1: false, berry: 1, shinyDex: false, shinyStarf: false };
+    let toolSearch = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('pokecatch_guide_v1');
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          starters: { ...defaultState.starters, ...(parsed.starters || {}) }
+        };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#151e32' : '#E53935');
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+      render();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+    }
+
+    function renderTypeBadge(typeId, extra = '') {
+      const t = TYPE_MAP[typeId];
+      if (!t) return '';
+      return `<span class="type-badge" style="background:${t.color}">${t.name}${extra}</span>`;
+    }
+
+    function getRegionById(id) { return REGIONS.find(r => r.id === id) || REGIONS[0]; }
+    function getNextStage(region) { return region.stages.find(s => !state.doneStages[s.id]) || null; }
+    function getStarterKey(rid) { return (state.starters && state.starters[rid]) || 'grass'; }
+
+    function setRegion(rid) {
+      state.regionId = rid;
+      saveState();
+      render();
+    }
+
+    function setStarter(rid, key) {
+      if (!state.starters) state.starters = { ...defaultState.starters };
+      state.starters[rid] = key;
+      saveState();
+      const info = STARTERS_BY_REGION[rid].find(x => x.key === key);
+      showToast(`已切换御三家：${info ? info.name : ''}，全关推荐阵容已更新`);
+      render();
+    }
+
+    function renderStarterPicker(regionId, compact = false) {
+      const list = STARTERS_BY_REGION[regionId] || [];
+      const cur = getStarterKey(regionId);
+      const regionName = getRegionById(regionId).name;
+      return `
+        <div class="card" style="padding:${compact ? '11px 12px' : '12px 13px'};">
+          <div class="row-between mb-8">
+            <span class="fw-bold" style="font-size:13px;">🎯 第一步：选择${regionName}御三家</span>
+            <span class="small muted">自动调整每关 2 套阵容</span>
+          </div>
+          <div class="grid-3">
+            ${list.map(st => `
+              <button class="starter-card ${cur === st.key ? 'selected' : ''}" onclick="setStarter('${regionId}','${st.key}')">
+                <span class="starter-emoji">${st.emoji}</span>
+                <span class="starter-name">${st.name}</span>
+                <span class="starter-tag">${st.tag}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderComboBlock(combo, isPrimary) {
+      return `
+        <div class="combo-box ${isPrimary ? 'combo-a' : 'combo-b'}">
+          <div class="combo-head">
+            <span class="combo-title">${isPrimary ? '🏆' : '🪙'} ${combo.title}</span>
+            <span class="winrate-badge">理论胜率 ${combo.winRate}</span>
+          </div>
+          <div class="combo-logic">${combo.logic}</div>
+          <div class="order-list">
+            ${combo.order.map((slot, idx) => `
+              <div class="order-slot ${idx === 0 ? 'is-lead' : (idx === 1 ? 'is-second' : '')}">
+                <span class="slot-num">${idx + 1}</span>
+                <div style="min-width:0;">
+                  <div class="slot-mon">${slot.mon}</div>
+                  <div class="slot-role">${slot.role}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       5. 导航 & 头部
+       ===================================================================== */
+    function switchTab(tab) {
+      state.tab = tab;
+      if (tab !== 'tools') state.activeTool = null;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openTool(toolId, preset) {
+      state.tab = 'tools';
+      state.activeTool = toolId;
+      if (toolId === 'type' && preset) {
+        typeSel.t1 = preset[0] || 'grass';
+        typeSel.t2 = preset[1] || '';
+      }
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function jumpToStage(regionId, stageId) {
+      state.regionId = regionId;
+      state.tab = 'story';
+      state.activeTool = null;
+      saveState();
+      render();
+      openStageCard(regionId, stageId);
+    }
+
+    const TOOL_TITLES = {
+      type: '⚡ 属性克制速查',
+      team: '🛡️ 6人队伍盲点体检',
+      calc: '🎯 捕获 & 闪光计算器',
+      berry: '🍓 树果、培育屋与交易',
+      wiki: '🧬 核心机制百科',
+      notes: '📝 挂机小本本 & 备份'
+    };
+
+    function renderHeader() {
+      const topBar = document.getElementById('topBar');
+      const isSubTool = state.tab === 'tools' && state.activeTool;
+
+      if (isSubTool) {
+        topBar.innerHTML = `
+          <div class="top-title-wrap">
+            <button class="back-btn" onclick="openTool(null)">← 返回</button>
+            <div class="top-title">${TOOL_TITLES[state.activeTool] || '工具'}</div>
+          </div>
+          <div class="top-actions">
+            <button class="icon-btn" onclick="toggleTheme()" aria-label="切换主题">${state.theme === 'dark' ? '☀️' : '🌙'}</button>
+          </div>
+        `;
+      } else {
+        const titles = {
+          home: "Poke'Catch 通关攻略",
+          story: '主线通关 · 阵容推荐',
+          boss: 'Boss 战与后期挑战',
+          tools: '工具箱与百科'
+        };
+        topBar.innerHTML = `
+          <div class="top-title-wrap">
+            <span class="brand-dot"></span>
+            <div class="top-title">${titles[state.tab]}</div>
+          </div>
+          <div class="top-actions">
+            <button class="icon-btn" onclick="openGlobalSearchSheet()" aria-label="全局搜索">🔍</button>
+            <button class="icon-btn" onclick="toggleTheme()" aria-label="切换主题">${state.theme === 'dark' ? '☀️' : '🌙'}</button>
+          </div>
+        `;
+      }
+
+      document.querySelectorAll('#bottomNav .nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.tab);
+      });
+    }
+
+    /* =====================================================================
+       6. 页面 1：🏠 首页（已移除时间与贴士，聚焦御三家 + 下一关胜率阵容）
+       ===================================================================== */
+    function renderHome() {
+      const region = getRegionById(state.regionId);
+      const total = region.stages.length;
+      const doneCount = region.stages.filter(s => state.doneStages[s.id]).length;
+      const pct = Math.round((doneCount / total) * 100);
+      const next = getNextStage(region);
+      const starterKey = getStarterKey(region.id);
+      const ocDone = OFFLINE_CHECKS.filter(c => state.offlineChecks[c.id]).length;
+
+      let heroBody = '';
+      if (next) {
+        const combos = buildStageCombos(region.id, next, starterKey);
+        const orderGrid = combos.comboA.order
+          .map((x, i) => `<div class="hero-order-item">${i + 1}. ${x.mon}</div>`)
+          .join('');
+        heroBody = `
+          <div style="font-size:15px;font-weight:800;margin-bottom:3px;">下一关：${next.badge}（${next.title}）</div>
+          <div style="font-size:12px;opacity:0.95;">等级上限：<strong>${next.cap}</strong> · 敌方：${next.enemyTeam}</div>
+          <div class="hero-order-preview">
+            <div style="font-weight:800;">🏆 最高胜率出场顺序（${combos.comboA.winRate}）：</div>
+            <div class="hero-order-grid">${orderGrid}</div>
+          </div>
+          <div class="row-between">
+            <button class="btn btn-white btn-sm" onclick="jumpToStage('${region.id}','${next.id}')">看两套完整阵容 →</button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.22);color:#fff;border:1px solid rgba(255,255,255,0.35);" onclick="toggleStageDone('${next.id}')">✓ 标记已通关</button>
+          </div>
+        `;
+      } else {
+        heroBody = `
+          <div style="font-size:15px;font-weight:800;margin-bottom:6px;">🎉 ${region.name}主线已全部通关！</div>
+          <div style="font-size:13px;opacity:0.92;margin-bottom:10px;">可以前往挑战神兽区、每日闪光团战，或切换下一个地区继续推进。</div>
+          <div class="row-between">
+            <button class="btn btn-white btn-sm" onclick="switchTab('boss')">去打神兽/Boss →</button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="switchTab('story')">切换新地区</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="pill-strip">
+          ${REGIONS.map(r => `
+            <button class="pill ${r.id === state.regionId ? 'active' : ''}" onclick="setRegion('${r.id}')">${r.name}</button>
+          `).join('')}
+        </div>
+
+        ${renderStarterPicker(region.id, true)}
+
+        <div class="card card-hero">
+          <div class="row-between">
+            <span style="font-size:13px;font-weight:700;opacity:0.95;">🏆 通关进度 · ${region.name}地区</span>
+            <span style="font-size:13px;font-weight:800;">${doneCount} / ${total} (${pct}%)</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          ${heroBody}
+        </div>
+
+        <div class="section-title"><span>⚡ 快捷实战工具</span><span class="small" style="color:var(--primary);cursor:pointer;" onclick="switchTab('tools')">全部工具 →</span></div>
+        <div class="grid-2">
+          <button class="tool-tile" onclick="openTool('type')">
+            <div class="tool-ico">⚡</div>
+            <div><div class="tool-name">属性克制</div><div class="tool-desc">单/双属性弱点秒查</div></div>
+          </button>
+          <button class="tool-tile" onclick="openTool('team')">
+            <div class="tool-ico">🛡️</div>
+            <div><div class="tool-name">6人队伍体检</div><div class="tool-desc">扫描全区道馆盲点</div></div>
+          </button>
+          <button class="tool-tile" onclick="openTool('calc')">
+            <div class="tool-ico">🎯</div>
+            <div><div class="tool-name">捕获&闪光</div><div class="tool-desc">树果倍率与期望场次</div></div>
+          </button>
+          <button class="tool-tile" onclick="openOfflineSheet()">
+            <div class="tool-ico">⏱️</div>
+            <div><div class="tool-name">离线8h检查</div><div class="tool-desc">已核对 ${ocDone}/${OFFLINE_CHECKS.length} 项防亏</div></div>
+          </button>
+        </div>
+
+        <div class="section-title"><span>⚔️ Boss 战直达</span><span class="small" style="color:var(--primary);cursor:pointer;" onclick="switchTab('boss')">进入 Boss 页 →</span></div>
+        <div class="grid-2" style="margin-bottom:0;">
+          <button class="tool-tile" onclick="state.bossSub='legendary';switchTab('boss')">
+            <div class="tool-ico">👑</div>
+            <div><div class="tool-name">神兽解锁清单</div><div class="tool-desc">超梦/三神鸟/凤王/烈空坐</div></div>
+          </button>
+          <button class="tool-tile" onclick="state.bossSub='endgame';switchTab('boss')">
+            <div class="tool-ico">🌟</div>
+            <div><div class="tool-name">阿尔宙斯&团战</div><div class="tool-desc">3队破盾 / 150球保底</div></div>
+          </button>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       7. 页面 2：🏆 通关（先选御三家 → 每关 2 套胜率排序出战阵容）
+       ===================================================================== */
+    function renderStory() {
+      const region = getRegionById(state.regionId);
+      const next = getNextStage(region);
+      const starterKey = getStarterKey(region.id);
+      const doneCount = region.stages.filter(s => state.doneStages[s.id]).length;
+      const pct = Math.round((doneCount / region.stages.length) * 100);
+
+      return `
+        <div class="pill-strip">
+          ${REGIONS.map(r => `
+            <button class="pill ${r.id === state.regionId ? 'active' : ''}" onclick="setRegion('${r.id}')">${r.name}</button>
+          `).join('')}
+        </div>
+
+        ${renderStarterPicker(region.id, true)}
+
+        <div class="card" style="padding:10px 13px;">
+          <div class="row-between">
+            <div class="small">
+              <strong>${region.name}地区</strong> · <span class="muted">${region.subtitle}</span>
+            </div>
+            <span class="small fw-bold" style="color:var(--primary)">${doneCount}/${region.stages.length}</span>
+          </div>
+          <div class="progress-bar subtle" style="margin:7px 0 6px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="small muted">排序依据：Poke'Catch 社区官方对位公式（<code>伤害×血量÷承伤</code>），编号 <strong>1 → 6</strong> 为推荐出场顺序。</div>
+        </div>
+
+        ${region.stages.map(st => {
+          const isDone = !!state.doneStages[st.id];
+          const isNext = next && next.id === st.id;
+
+          return `
+            <div id="stage-${st.id}" class="stage-card ${isNext ? 'is-next' : ''} ${isDone ? 'is-done' : ''}">
+              ${isNext ? '<div class="next-badge">▶ 当前卡点 / 下一关目标</div>' : ''}
+              <div class="stage-head">
+                <button class="check-circle ${isDone ? 'checked' : ''}" onclick="toggleStageDone('${st.id}')" aria-label="标记通关">
+                  ${isDone ? '✓' : ''}
+                </button>
+                <div style="flex:1;min-width:0;cursor:pointer;" onclick="openStageCard('${region.id}','${st.id}')">
+                  <div class="row-between">
+                    <div class="fw-bold" style="font-size:15px;">${st.badge}</div>
+                    <span class="cap-tag">上限 ${st.cap}</span>
+                  </div>
+                  <div class="row-between mt-8">
+                    <div class="types-wrap">
+                      ${st.types.map(t => renderTypeBadge(t)).join('')}
+                      <span class="small muted">${st.title}</span>
+                    </div>
+                    <span class="small fw-bold" style="color:var(--primary);white-space:nowrap;flex-shrink:0;">🃏 翻看阵容 →</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function openStageCard(regionId, stageId) {
+      const region = getRegionById(regionId);
+      const st = region.stages.find(x => x.id === stageId);
+      if (!st) return;
+      const starterKey = getStarterKey(regionId);
+      const combos = buildStageCombos(regionId, st, starterKey);
+      const isDone = !!state.doneStages[st.id];
+      const w = getWeaknesses(st.types);
+      const weakBadges = [...w.x4.map(id => renderTypeBadge(id, '4×')), ...w.x2.map(id => renderTypeBadge(id))].join('');
+
+      const frontHtml = `
+        <div class="row-between mb-8">
+          <div style="min-width:0;">
+            <div class="fw-bold" style="font-size:17px;">${st.badge}</div>
+            <div class="small muted">${region.name} · ${st.title} · 上限 ${st.cap}</div>
+          </div>
+          <button class="modal-close-btn" onclick="closeSheet()" aria-label="关闭">✕</button>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">敌方阵容</span>
+          <div class="fw-bold" style="font-size:12.5px;">${st.enemyTeam}</div>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">核心弱点</span>
+          <div class="types-wrap">${weakBadges || '<span class="muted">按下方组合对位</span>'}</div>
+        </div>
+
+        <div class="alert ${combos.starterNote.startsWith('⚠️') ? 'alert-warn' : 'alert-info'}" style="margin:8px 0 4px;padding:8px 10px;font-size:12px;">
+          ${combos.starterNote}
+        </div>
+
+        ${renderComboBlock(combos.comboA, true)}
+        ${renderComboBlock(combos.comboB, false)}
+
+        <div class="row-between mt-12">
+          <button class="btn btn-accent-soft btn-sm" onclick="closeSheet();openTool('type', ${JSON.stringify(st.types).replace(/"/g, '&quot;')})">⚡ 查属性克制</button>
+          <button class="btn btn-primary btn-sm" onclick="toggleStageDone('${st.id}', true)">${isDone ? '取消已完成' : '✓ 标记本关已通关'}</button>
+        </div>
+      `;
+
+      showFlipCardModal(frontHtml, `${st.badge} · 攻略卡`);
+    }
+
+    function toggleStageDone(id, fromModal = false) {
+      state.doneStages[id] = !state.doneStages[id];
+      if (state.doneStages[id]) {
+        showToast('已标记通关，自动推进下一关！');
+      }
+      saveState();
+      if (fromModal) closeSheet();
+      render();
+    }
+
+    /* =====================================================================
+       8. 页面 3：⚔️ Boss 战（神兽解锁 / 团战·世界Boss）
+       ===================================================================== */
+    function renderBoss() {
+      const sub = state.bossSub === 'endgame' ? 'endgame' : 'legendary';
+      return `
+        <div class="seg-tabs" style="grid-template-columns: repeat(2, 1fr);">
+          <button class="seg-tab ${sub === 'legendary' ? 'active' : ''}" onclick="setBossSub('legendary')">👑 神兽解锁</button>
+          <button class="seg-tab ${sub === 'endgame' ? 'active' : ''}" onclick="setBossSub('endgame')">🌟 团战 / 世界Boss</button>
+        </div>
+        ${sub === 'legendary' ? renderBossLegendary() : renderBossEndgame()}
+      `;
+    }
+
+    function setBossSub(sub) { state.bossSub = sub; saveState(); render(); }
+
+    function renderBossLegendary() {
+      const filters = [{ id: 'all', name: '全部' }, { id: 'kanto', name: '关都' }, { id: 'johto', name: '城都' }, { id: 'hoenn', name: '丰缘' }];
+      const list = LEGENDARIES.filter(x => state.bossLegendRegion === 'all' || x.region === state.bossLegendRegion);
+      const caughtInList = list.filter(x => state.doneLegendaries[x.id]).length;
+      const pct = list.length ? Math.round((caughtInList / list.length) * 100) : 0;
+      const nextLeg = list.find(x => !state.doneLegendaries[x.id]) || null;
+
+      return `
+        <div class="pill-strip">
+          ${filters.map(f => `
+            <button class="pill ${state.bossLegendRegion === f.id ? 'active' : ''}" onclick="setBossLegendRegion('${f.id}')">${f.name}</button>
+          `).join('')}
+        </div>
+
+        <div class="card" style="padding:10px 13px;">
+          <div class="row-between">
+            <div class="small">
+              <strong>👑 神兽解锁进度</strong> · <span class="muted">全为 Lv.100 高血量 Boss（1.2% → 金蔓梅莓 1.8%）</span>
+            </div>
+            <span class="small fw-bold" style="color:var(--primary)">${caughtInList}/${list.length}</span>
+          </div>
+          <div class="progress-bar subtle" style="margin:7px 0 6px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="small muted">每只均含按胜率排序的 <strong>1 → 6</strong> 推荐出战顺序（可配合每日 150 球大师球保底）。</div>
+        </div>
+
+        ${list.map(leg => {
+          const isDone = !!state.doneLegendaries[leg.id];
+          const isNext = nextLeg && nextLeg.id === leg.id;
+
+          return `
+            <div id="legend-${leg.id}" class="stage-card ${isNext ? 'is-next' : ''} ${isDone ? 'is-done' : ''}">
+              ${isNext ? '<div class="next-badge">▶ 当前目标 / 下一只神兽</div>' : ''}
+              <div class="stage-head">
+                <button class="check-circle ${isDone ? 'checked' : ''}" onclick="toggleLegendDone('${leg.id}')" aria-label="标记已捕获">
+                  ${isDone ? '✓' : ''}
+                </button>
+                <div style="flex:1;min-width:0;cursor:pointer;" onclick="openLegendCard('${leg.id}')">
+                  <div class="row-between">
+                    <div class="fw-bold" style="font-size:15px;">${leg.name}</div>
+                    <span class="cap-tag">${leg.regionName} · Lv.100</span>
+                  </div>
+                  <div class="row-between mt-8">
+                    <div class="types-wrap">
+                      ${leg.types.map(t => renderTypeBadge(t)).join('')}
+                      <span class="small muted">${leg.zone}</span>
+                    </div>
+                    <span class="small fw-bold" style="color:var(--primary);white-space:nowrap;flex-shrink:0;">🃏 翻看阵容 →</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function openLegendCard(id) {
+      const leg = LEGENDARIES.find(x => x.id === id);
+      if (!leg) return;
+      const isDone = !!state.doneLegendaries[leg.id];
+      const w = getWeaknesses(leg.types);
+      const weakBadges = [...w.x4.map(t => renderTypeBadge(t, '4×')), ...w.x2.map(t => renderTypeBadge(t))].join('');
+
+      const frontHtml = `
+        <div class="row-between mb-8">
+          <div style="min-width:0;">
+            <div class="fw-bold" style="font-size:17px;">${leg.name}</div>
+            <div class="small muted">${leg.regionName} · ${leg.zone} · Lv.100</div>
+          </div>
+          <button class="modal-close-btn" onclick="closeSheet()" aria-label="关闭">✕</button>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">解锁条件</span>
+          <div class="fw-bold">${leg.unlock}</div>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">天气要求</span>
+          <div>🌤️ ${leg.weather}</div>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">核心弱点</span>
+          <div class="types-wrap">${weakBadges}</div>
+        </div>
+
+        ${renderComboBlock(leg.comboA, true)}
+        ${renderComboBlock(leg.comboB, false)}
+
+        <div class="row-between mt-12">
+          <button class="btn btn-accent-soft btn-sm" onclick="closeSheet();openTool('type', ${JSON.stringify(leg.types).replace(/"/g, '&quot;')})">⚡ 查属性克制</button>
+          <button class="btn btn-primary btn-sm" onclick="toggleLegendDone('${leg.id}', true)">${isDone ? '取消已捕获' : '✓ 标记已捕获'}</button>
+        </div>
+      `;
+
+      showFlipCardModal(frontHtml, `${leg.name} · 神兽卡`);
+    }
+
+    function setBossLegendRegion(rid) { state.bossLegendRegion = rid; saveState(); render(); }
+    function toggleLegendDone(id, fromModal = false) {
+      state.doneLegendaries[id] = !state.doneLegendaries[id];
+      showToast(state.doneLegendaries[id] ? '恭喜捕获神兽！' : '已取消捕获标记');
+      saveState();
+      if (fromModal) closeSheet();
+      render();
+    }
+
+    function renderBossEndgame() {
+      return `
+        <div class="card" style="padding:10px 13px;">
+          <div class="small">
+            <strong>🌟 后期核心挑战</strong> · <span class="muted">点击任意卡片翻看详细规则与 <strong>1 → 6</strong> 推荐出战阵容</span>
+          </div>
+        </div>
+        ${ENDGAME_BOSSES.map(b => `
+          <div class="stage-card" style="cursor:pointer;" onclick="openEndgameCard('${b.id}')">
+            <div class="row-between">
+              <div class="fw-bold" style="font-size:15px;">${b.icon} ${b.title}</div>
+              <span class="cap-tag">${b.combos.length} 套阵容</span>
+            </div>
+            <div class="small muted mt-8" style="line-height:1.5;">${b.summary}</div>
+            <div class="row-between mt-8">
+              <span class="small muted">${b.tag}</span>
+              <span class="small fw-bold" style="color:var(--primary);white-space:nowrap;flex-shrink:0;">🃏 翻看阵容 →</span>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function openEndgameCard(id) {
+      const b = ENDGAME_BOSSES.find(x => x.id === id);
+      if (!b) return;
+      const frontHtml = `
+        <div class="row-between mb-8">
+          <div style="min-width:0;">
+            <div class="fw-bold" style="font-size:16px;">${b.icon} ${b.title}</div>
+            <div class="small muted">${b.tag}</div>
+          </div>
+          <button class="modal-close-btn" onclick="closeSheet()" aria-label="关闭">✕</button>
+        </div>
+        <ul style="margin:0 0 10px;padding-left:18px;font-size:12.5px;line-height:1.6;">
+          ${b.points.map(p => `<li style="margin-bottom:4px;">${p}</li>`).join('')}
+        </ul>
+        ${b.combos.map((c, idx) => renderComboBlock(c, idx === 0)).join('')}
+        <button class="btn btn-soft btn-full mt-12" onclick="closeSheet()">收起卡面</button>
+      `;
+      showFlipCardModal(frontHtml, `${b.title}`);
+    }
+
+    /* =====================================================================
+       9. 页面 4：🧰 工具箱（已精简移除时间插件）
+       ===================================================================== */
+    function renderTools() {
+      if (state.activeTool === 'type') return renderToolType();
+      if (state.activeTool === 'team') return renderToolTeam();
+      if (state.activeTool === 'calc') return renderToolCalc();
+      if (state.activeTool === 'berry') return renderToolBerry();
+      if (state.activeTool === 'wiki') return renderToolWiki();
+      if (state.activeTool === 'notes') return renderToolNotes();
+
+      const results = toolSearch.trim() ? runGlobalSearch(toolSearch.trim()) : null;
+
+      return `
+        <div class="search-box">
+          <span class="search-ico">🔍</span>
+          <input class="search-input" type="search" value="${escapeHtml(toolSearch)}" placeholder="搜道馆 / 宝可梦 / 神兽 / 树果 / 机制..." oninput="onToolSearch(this.value)" />
+          ${toolSearch ? '<button class="search-clear" onclick="onToolSearch(\'\')">✕</button>' : ''}
+        </div>
+
+        ${results !== null ? renderSearchResults(results) : `
+          <div class="section-title">实战计算与配队</div>
+          <div class="grid-2">
+            <button class="tool-tile" onclick="openTool('type')">
+              <div class="tool-ico">⚡</div>
+              <div><div class="tool-name">属性克制速查</div><div class="tool-desc">单/双属性 4×/2× 弱点表</div></div>
+            </button>
+            <button class="tool-tile" onclick="openTool('team')">
+              <div class="tool-ico">🛡️</div>
+              <div><div class="tool-name">6人队伍体检</div><div class="tool-desc">自动扫出打道馆盲点</div></div>
+            </button>
+            <button class="tool-tile" onclick="openTool('calc')">
+              <div class="tool-ico">🎯</div>
+              <div><div class="tool-name">捕获&闪光计算</div><div class="tool-desc">算单次概率与期望场次</div></div>
+            </button>
+            <button class="tool-tile" onclick="openOfflineSheet()">
+              <div class="tool-ico">⏱️</div>
+              <div><div class="tool-name">离线8h前检查</div><div class="tool-desc">睡前防亏 4 项核对</div></div>
+            </button>
+          </div>
+
+          <div class="section-title">资源、百科与个人记录</div>
+          <div class="grid-2">
+            <button class="tool-tile" onclick="openTool('berry')">
+              <div class="tool-ico">🍓</div>
+              <div><div class="tool-name">树果与资源</div><div class="tool-desc">树果/培育屋/交易铁律</div></div>
+            </button>
+            <button class="tool-tile" onclick="openTool('wiki')">
+              <div class="tool-ico">🧬</div>
+              <div><div class="tool-name">核心机制百科</div><div class="tool-desc">上限/胜率公式/云存档</div></div>
+            </button>
+            <button class="tool-tile" onclick="openTool('notes')" style="grid-column: span 2;">
+              <div class="tool-ico">📝</div>
+              <div><div class="tool-name">我的挂机小本本 & 进度导入导出</div><div class="tool-desc">本地备忘录 + 一键导出备份码换手机不丢进度</div></div>
+            </button>
+          </div>
+        `}
+      `;
+    }
+
+    function onToolSearch(val) {
+      toolSearch = val;
+      render();
+      const inp = document.querySelector('.main-view .search-input');
+      if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+    }
+
+    function renderToolType() {
+      const defIds = [typeSel.t1, typeSel.t2].filter(Boolean);
+      const w = getWeaknesses(defIds);
+      return `
+        <div class="card">
+          <div class="row-between mb-8">
+            <span class="fw-bold">当前防守方属性（道馆主/Boss）</span>
+            ${typeSel.t2 ? `<button class="btn btn-soft btn-sm" onclick="clearSecondType()">清除副属性</button>` : ''}
+          </div>
+          <div class="types-wrap mb-8">
+            ${renderTypeBadge(typeSel.t1)}
+            ${typeSel.t2 ? renderTypeBadge(typeSel.t2) : '<span class="small muted">（单属性，可再点选 1 个组成双属性）</span>'}
+          </div>
+          <div style="border-top:1px dashed var(--border);padding-top:10px;margin-top:8px;">
+            ${w.x4.length ? `<div class="detail-row"><span class="detail-label" style="color:var(--danger);">🔥 4× 极弱</span><div class="types-wrap">${w.x4.map(id => renderTypeBadge(id, ' 4×')).join('')}</div></div>` : ''}
+            <div class="detail-row"><span class="detail-label" style="color:var(--primary);">⚔️ 2× 克制</span><div class="types-wrap">${w.x2.length ? w.x2.map(id => renderTypeBadge(id)).join('') : '<span class="small muted">无</span>'}</div></div>
+            <div class="detail-row"><span class="detail-label">🛡️ 0.5× 抗</span><div class="types-wrap">${w.x05.length ? w.x05.map(id => renderTypeBadge(id)).join('') : '<span class="small muted">无</span>'}</div></div>
+            ${w.x025.length ? `<div class="detail-row"><span class="detail-label">🛡️ 0.25×</span><div class="types-wrap">${w.x025.map(id => renderTypeBadge(id)).join('')}</div></div>` : ''}
+            ${w.x0.length ? `<div class="detail-row"><span class="detail-label">🚫 0× 免疫</span><div class="types-wrap">${w.x0.map(id => renderTypeBadge(id)).join('')}</div></div>` : ''}
+          </div>
+        </div>
+        <div class="card">
+          <div class="fw-bold mb-8">点选对手属性（先选主属性，再选副属性）</div>
+          <div class="type-grid">
+            ${TYPES.map(t => {
+              const sel = (typeSel.t1 === t.id || typeSel.t2 === t.id);
+              return `<button class="type-pick-btn ${sel ? 'selected' : ''}" style="background:${t.color}" onclick="pickType('${t.id}')">${t.name}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function pickType(tid) {
+      if (typeSel.t1 === tid) { if (typeSel.t2) { typeSel.t1 = typeSel.t2; typeSel.t2 = ''; } }
+      else if (typeSel.t2 === tid) { typeSel.t2 = ''; }
+      else if (!typeSel.t2) { typeSel.t2 = tid; }
+      else { typeSel.t1 = tid; typeSel.t2 = ''; }
+      render();
+    }
+    function clearSecondType() { typeSel.t2 = ''; render(); }
+
+    function renderToolTeam() {
+      const region = getRegionById(state.teamRegion);
+      const myAtkTypes = [...new Set(state.teamTypes.flat().filter(Boolean))];
+      const report = region.stages.map(st => ({ stage: st, hits: myAtkTypes.filter(atk => getEffectiveness(atk, st.types) >= 2) }));
+      const blindSpots = report.filter(r => r.hits.length === 0);
+      const commonWeak = TYPES.map(atk => ({
+        id: atk.id,
+        weakCount: state.teamTypes.filter(pair => { const d = pair.filter(Boolean); return d.length && getEffectiveness(atk.id, d) >= 2; }).length
+      })).filter(x => x.weakCount >= 3).sort((a, b) => b.weakCount - a.weakCount);
+
+      return `
+        <div class="card">
+          <div class="row-between mb-8">
+            <span class="fw-bold">1. 选择你的 6 人队伍属性</span>
+            <select class="select-input" style="width:auto;padding:6px 10px;font-size:13px;" onchange="setTeamRegion(this.value)">
+              ${REGIONS.map(r => `<option value="${r.id}" ${r.id === state.teamRegion ? 'selected' : ''}>体检地区：${r.name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid-2" style="margin-bottom:0;">
+            ${state.teamTypes.map((pair, idx) => `
+              <div style="background:var(--surface-2);padding:8px;border-radius:10px;">
+                <div class="small fw-bold mb-8">队员 #${idx + 1}</div>
+                <select class="select-input" style="padding:6px 8px;margin-bottom:6px;font-size:14px;" onchange="setMemberType(${idx}, 0, this.value)">
+                  <option value="">主属性</option>
+                  ${TYPES.map(t => `<option value="${t.id}" ${pair[0] === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
+                </select>
+                <select class="select-input" style="padding:6px 8px;font-size:14px;" onchange="setMemberType(${idx}, 1, this.value)">
+                  <option value="">无副属性</option>
+                  ${TYPES.map(t => `<option value="${t.id}" ${pair[1] === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
+                </select>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="fw-bold mb-8">2. ${region.name}地区体检结果</div>
+          ${blindSpots.length === 0
+            ? `<div class="alert alert-info" style="margin-bottom:10px;">🎉 <strong>完美覆盖！</strong> 你的 6 人队伍对${region.name}全部 ${region.stages.length} 关都有 2× 以上克制！</div>`
+            : `<div class="alert alert-danger" style="margin-bottom:10px;">⚠️ 发现 <strong>${blindSpots.length} 个无克制盲点</strong>：${blindSpots.map(b => b.stage.title).join('、')}</div>`
+          }
+          ${commonWeak.length ? `
+            <div class="alert alert-warn" style="margin-bottom:10px;">
+              <strong>🛡️ 防守联防预警（3 只以上怕同一属性）</strong>
+              <div class="types-wrap mt-8">${commonWeak.map(c => renderTypeBadge(c.id, ` (${c.weakCount}只怕)`)).join('')}</div>
+            </div>
+          ` : ''}
+          <div>
+            ${report.map(r => `
+              <div class="row-between" style="padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;">
+                <div><span class="fw-bold">${r.stage.title}</span> <span class="small muted">(${r.stage.cap})</span></div>
+                <div class="types-wrap">
+                  ${r.hits.length ? r.hits.slice(0, 3).map(h => renderTypeBadge(h)).join('') : '<span style="color:var(--danger);font-weight:700;font-size:12px;">❌ 缺克制</span>'}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setTeamRegion(rid) { state.teamRegion = rid; saveState(); render(); }
+    function setMemberType(idx, slot, val) { state.teamTypes[idx][slot] = val; saveState(); render(); }
+
+    function renderToolCalc() {
+      let finalRate = calcState.isFixed1 ? 0.01 : Math.min((calcState.baseRate === 3 ? 0.012 : Math.min((calcState.baseRate / 255) * 0.6, 0.6)) * calcState.berry, 1);
+      const pctStr = (finalRate * 100).toFixed(finalRate < 0.05 ? 2 : 1) + '%';
+      const expected = Math.ceil(1 / finalRate);
+      const tries90 = Math.ceil(Math.log(0.1) / Math.log(1 - finalRate));
+      const estMins = ((expected * 2.8) / 60).toFixed(1);
+
+      let shinyDenom = 2048;
+      if (calcState.shinyDex) shinyDenom /= 2;
+      if (calcState.shinyStarf) shinyDenom /= 2;
+      const shinyPct = ((1 / shinyDenom) * 100).toFixed(3) + '%';
+
+      const presets = [
+        { label: '常见野怪(255)', val: 255, fixed: false },
+        { label: '御三家(45)', val: 45, fixed: false },
+        { label: '卡比兽(25)', val: 25, fixed: false },
+        { label: '神兽区(1.2%)', val: 3, fixed: false },
+        { label: '阿尔宙斯(1%)', val: 1, fixed: true }
+      ];
+
+      return `
+        <div class="card">
+          <div class="fw-bold mb-8">🎯 捕获率与期望挂机场次</div>
+          <div class="pill-strip" style="padding-bottom:6px;">
+            ${presets.map(p => {
+              const act = p.fixed ? calcState.isFixed1 : (!calcState.isFixed1 && calcState.baseRate === p.val);
+              return `<button class="pill ${act ? 'active' : ''}" onclick="setCalcPreset(${p.val}, ${p.fixed})">${p.label}</button>`;
+            }).join('')}
+          </div>
+          ${!calcState.isFixed1 ? `
+            <div class="mt-8">
+              <label class="field-label">官方基础捕获值：${calcState.baseRate} / 255</label>
+              <input class="range-input" type="range" min="3" max="255" value="${calcState.baseRate}" oninput="setCalcRate(this.value)" />
+            </div>
+            <div class="mt-12">
+              <label class="field-label">树果加成（持续 1 小时）</label>
+              <div class="seg-tabs" style="margin-bottom:4px;">
+                <button class="seg-tab ${calcState.berry === 1 ? 'active' : ''}" onclick="setCalcBerry(1)">无树果</button>
+                <button class="seg-tab ${calcState.berry === 1.25 ? 'active' : ''}" onclick="setCalcBerry(1.25)">蔓梅莓 ×1.25</button>
+                <button class="seg-tab ${calcState.berry === 1.5 ? 'active' : ''}" onclick="setCalcBerry(1.5)">金蔓梅莓 ×1.5</button>
+              </div>
+            </div>
+          ` : `<div class="alert alert-warn mt-8">阿尔宙斯破盾后 24 小时内固定 <strong>1%</strong>，不可吃树果且不触发大师球保底。</div>`}
+
+          <div class="grid-2 mt-12" style="margin-bottom:0;">
+            <div class="stat-box"><div class="stat-num">${pctStr}</div><div class="stat-lbl">单次自动投球成功率</div></div>
+            <div class="stat-box"><div class="stat-num">${expected} 场</div><div class="stat-lbl">平均期望击败场次</div></div>
+            <div class="stat-box"><div class="stat-num">${tries90} 场</div><div class="stat-lbl">90% 稳抓所需场次</div></div>
+            <div class="stat-box"><div class="stat-num">约 ${estMins} 分</div><div class="stat-lbl">纯遇该怪估算耗时 (2.8s/场)</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="fw-bold mb-8">✨ 闪光概率计算器</div>
+          <div class="check-row" onclick="toggleShinyOpt('shinyDex')">
+            <span class="check-circle ${calcState.shinyDex ? 'checked' : ''}">${calcState.shinyDex ? '✓' : ''}</span>
+            <div><div class="fw-bold">已完成该地区满图鉴（含神兽）</div><div class="small muted">该地区闪光遭遇率 ×2</div></div>
+          </div>
+          <div class="check-row" onclick="toggleShinyOpt('shinyStarf')">
+            <span class="check-circle ${calcState.shinyStarf ? 'checked' : ''}">${calcState.shinyStarf ? '✓' : ''}</span>
+            <div><div class="fw-bold">开启星桃果 (Starf Berry)</div><div class="small muted">该地区闪光遭遇率再次 ×2</div></div>
+          </div>
+          <div class="grid-2 mt-12" style="margin-bottom:0;">
+            <div class="stat-box"><div class="stat-num">1 / ${shinyDenom}</div><div class="stat-lbl">当前闪光概率</div></div>
+            <div class="stat-box"><div class="stat-num">${shinyPct}</div><div class="stat-lbl">单场遇闪百分比</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setCalcPreset(val, fixed) { calcState.baseRate = val; calcState.isFixed1 = fixed; render(); }
+    function setCalcRate(val) { calcState.baseRate = Number(val); calcState.isFixed1 = false; render(); }
+    function setCalcBerry(m) { calcState.berry = m; render(); }
+    function toggleShinyOpt(key) { calcState[key] = !calcState[key]; render(); }
+
+    function renderToolBerry() {
+      return `
+        <div class="alert alert-warn">
+          <strong>💡 核心省资源原则</strong>：普通怪封顶 60% 无需开树果；<strong>金色蔓梅莓留给神兽区</strong>，<strong>谜芝果留给补图鉴</strong>，<strong>星桃果配满图鉴刷闪</strong>！
+        </div>
+        ${BERRIES_AND_RES.map(item => `
+          <div class="card">
+            <div class="fw-bold" style="font-size:15px;">${item.name}</div>
+            <div style="margin:6px 0;"><span class="cap-tag">${item.effect}</span></div>
+            <div class="small" style="line-height:1.6;">${item.advice}</div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function renderToolWiki() {
+      return WIKI_FAQ.map(item => `
+        <div class="card">
+          <div class="fw-bold mb-8" style="color:var(--primary);">Q：${item.q}</div>
+          <div style="font-size:13px;line-height:1.65;">${item.a}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderToolNotes() {
+      return `
+        <div class="card">
+          <div class="fw-bold mb-8">📝 我的挂机备忘录（自动保存在本机）</div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input id="noteInput" class="text-input" type="text" placeholder="记录下一步计划（如：把臭臭花练到24打小霞）..." onkeydown="if(event.key==='Enter')addNote()" />
+            <button class="btn btn-primary" style="flex-shrink:0;" onclick="addNote()">添加</button>
+          </div>
+          ${state.notes.length === 0 ? '<div class="small muted">还没有备忘，随手记一条吧。</div>' : state.notes.map(n => `
+            <div class="check-row">
+              <button class="check-circle ${n.done ? 'checked' : ''}" onclick="toggleNote('${n.id}')">${n.done ? '✓' : ''}</button>
+              <div style="flex:1;font-size:14px;" class="${n.done ? 'done-txt' : ''}" onclick="toggleNote('${n.id}')">${escapeHtml(n.text)}</div>
+              <button class="btn btn-soft btn-sm" onclick="deleteNote('${n.id}')">删</button>
+            </div>
+          `).join('')}
+        </div>
+        <div class="card">
+          <div class="fw-bold mb-8">💾 进度备份与恢复</div>
+          <div class="small muted mb-8">可把你的御三家、通关勾选、神兽记录、队伍与笔记一键复制备份，在另一台手机粘贴恢复。</div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <button class="btn btn-accent-soft" onclick="exportProgress()">📋 复制备份码</button>
+            <button class="btn btn-soft" onclick="importProgress()">📥 粘贴恢复</button>
+          </div>
+          <button class="btn btn-full btn-sm" style="background:var(--danger-soft);color:var(--danger);" onclick="resetAllProgress()">重置全部勾选进度</button>
+        </div>
+      `;
+    }
+
+    function addNote() {
+      const inp = document.getElementById('noteInput');
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) return;
+      state.notes.unshift({ id: 'n' + Date.now(), text: txt, done: false });
+      saveState(); render(); showToast('已记入小本本');
+    }
+    function toggleNote(id) { const n = state.notes.find(x => x.id === id); if (n) n.done = !n.done; saveState(); render(); }
+    function deleteNote(id) { state.notes = state.notes.filter(x => x.id !== id); saveState(); render(); }
+
+    function exportProgress() {
+      const data = JSON.stringify({
+        starters: state.starters,
+        doneStages: state.doneStages,
+        doneLegendaries: state.doneLegendaries,
+        teamTypes: state.teamTypes,
+        notes: state.notes
+      });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(data).then(() => showToast('备份码已复制到剪贴板！')).catch(() => prompt('请手动复制备份码：', data));
+      } else { prompt('请手动复制备份码：', data); }
+    }
+
+    function importProgress() {
+      const txt = prompt('请粘贴之前导出的备份码：');
+      if (!txt) return;
+      try {
+        const obj = JSON.parse(txt);
+        if (obj.starters) state.starters = { ...state.starters, ...obj.starters };
+        if (obj.doneStages) state.doneStages = obj.doneStages;
+        if (obj.doneLegendaries) state.doneLegendaries = obj.doneLegendaries;
+        if (obj.teamTypes) state.teamTypes = obj.teamTypes;
+        if (obj.notes) state.notes = obj.notes;
+        saveState(); showToast('恢复成功！'); render();
+      } catch (e) { showToast('备份码格式不正确'); }
+    }
+
+    function resetAllProgress() {
+      if (!confirm('确定清空所有道馆和神兽的勾选记录吗？')) return;
+      state.doneStages = {}; state.doneLegendaries = {}; state.offlineChecks = {};
+      saveState(); showToast('已重置全部进度'); render();
+    }
+
+    /* =====================================================================
+       10. 全局搜索 & 底部弹层
+       ===================================================================== */
+    function runGlobalSearch(q) {
+      const k = q.toLowerCase();
+      const hits = [];
+
+      REGIONS.forEach(r => {
+        const sk = getStarterKey(r.id);
+        r.stages.forEach(st => {
+          const combos = buildStageCombos(r.id, st, sk);
+          const monText = [...combos.comboA.order, ...combos.comboB.order].map(x => x.mon).join(' ');
+          const blob = `${r.name} ${st.title} ${st.badge} ${st.enemyTeam} ${monText} ${st.types.map(t => TYPE_MAP[t].name).join(' ')}`.toLowerCase();
+          if (blob.includes(k)) {
+            hits.push({
+              tag: `🏆 ${r.name}通关`,
+              title: `${st.badge} · ${st.title} (${st.cap})`,
+              desc: `推荐首发：${combos.comboA.order.slice(0, 3).map((x, i) => `${i + 1}.${x.mon}`).join(' → ')}`,
+              action: () => { closeSheet(); jumpToStage(r.id, st.id); }
+            });
+          }
+        });
+      });
+
+      LEGENDARIES.forEach(l => {
+        const monTxt = [...l.comboA.order, ...l.comboB.order].map(x => x.mon).join(' ');
+        if (`${l.name} ${l.regionName} ${l.zone} ${l.unlock} ${l.weather} ${monTxt}`.toLowerCase().includes(k)) {
+          hits.push({
+            tag: '👑 神兽区',
+            title: `${l.name} · ${l.zone}`,
+            desc: `解锁：${l.unlock}`,
+            action: () => { closeSheet(); state.bossSub = 'legendary'; state.bossLegendRegion = 'all'; switchTab('boss'); openLegendCard(l.id); }
+          });
+        }
+      });
+
+      ENDGAME_BOSSES.forEach(b => {
+        const monTxt = b.combos.flatMap(c => c.order.map(x => x.mon)).join(' ');
+        if (`${b.title} ${b.summary} ${b.points.join(' ')} ${monTxt}`.toLowerCase().includes(k)) {
+          hits.push({
+            tag: '⚔️ Boss/团战',
+            title: b.title,
+            desc: b.summary,
+            action: () => { closeSheet(); state.bossSub = 'endgame'; switchTab('boss'); openEndgameCard(b.id); }
+          });
+        }
+      });
+
+      BERRIES_AND_RES.forEach(b => {
+        if (`${b.name} ${b.effect} ${b.advice}`.toLowerCase().includes(k)) {
+          hits.push({
+            tag: '🍓 树果/资源',
+            title: b.name,
+            desc: `${b.effect} — ${b.advice}`,
+            action: () => { closeSheet(); openTool('berry'); }
+          });
+        }
+      });
+
+      WIKI_FAQ.forEach(f => {
+        if (`${f.q} ${f.a}`.toLowerCase().includes(k)) {
+          hits.push({
+            tag: '🧬 核心百科',
+            title: f.q,
+            desc: f.a.replace(/<[^>]+>/g, ''),
+            action: () => { closeSheet(); openTool('wiki'); }
+          });
+        }
+      });
+
+      return hits.slice(0, 18);
+    }
+
+    let __searchHits = [];
+    function renderSearchResults(hits) {
+      __searchHits = hits;
+      if (!hits.length) {
+        return `<div class="card muted" style="text-align:center;padding:24px;">没有找到匹配条目，试试搜「小刚」「娜姿」「暴鲤龙」「超梦」「阿尔宙斯」「金蔓梅莓」。</div>`;
+      }
+      return hits.map((h, i) => `
+        <div class="card" style="cursor:pointer;padding:11px 13px;" onclick="__searchHits[${i}].action()">
+          <div class="row-between mb-8">
+            <span class="cap-tag">${h.tag}</span>
+            <span class="small muted">前往 →</span>
+          </div>
+          <div class="fw-bold" style="font-size:14px;">${h.title}</div>
+          <div class="small muted mt-8" style="line-height:1.45;">${h.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function openOfflineSheet() {
+      const root = document.getElementById('sheetRoot');
+      root.classList.remove('hidden');
+      root.innerHTML = `
+        <div class="sheet-backdrop" onclick="if(event.target===this)closeSheet()">
+          <div class="sheet-panel">
+            <div class="row-between mb-8">
+              <div class="fw-bold" style="font-size:16px;">⏱️ 离线 8 小时前防亏检查</div>
+              <button class="btn btn-soft btn-sm" onclick="resetOfflineChecks()">清空</button>
+            </div>
+            <div class="small muted mb-8">关闭网页后游戏最多后台挂机 8 小时（半经验、单宠最多升 12 级）。</div>
+            ${OFFLINE_CHECKS.map(c => {
+              const done = !!state.offlineChecks[c.id];
+              return `
+                <div class="check-row" onclick="toggleOfflineCheck('${c.id}')">
+                  <span class="check-circle ${done ? 'checked' : ''}">${done ? '✓' : ''}</span>
+                  <div style="font-size:14px;" class="${done ? 'done-txt' : ''}">${c.text}</div>
+                </div>
+              `;
+            }).join('')}
+            <button class="btn btn-primary btn-full mt-12" onclick="closeSheet()">核对完毕</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleOfflineCheck(id) { state.offlineChecks[id] = !state.offlineChecks[id]; saveState(); openOfflineSheet(); render(); }
+    function resetOfflineChecks() { state.offlineChecks = {}; saveState(); openOfflineSheet(); render(); }
+
+    let sheetQuery = '';
+    function openGlobalSearchSheet() {
+      const root = document.getElementById('sheetRoot');
+      root.classList.remove('hidden');
+      renderSearchSheet();
+      setTimeout(() => { const el = document.getElementById('sheetSearchInput'); if (el) el.focus(); }, 40);
+    }
+
+    function renderSearchSheet() {
+      const root = document.getElementById('sheetRoot');
+      root.innerHTML = `
+        <div class="sheet-backdrop" onclick="if(event.target===this)closeSheet()">
+          <div class="sheet-panel" style="min-height:60vh;">
+            <div class="row-between mb-8">
+              <div class="fw-bold" style="font-size:16px;">🔍 全站攻略速搜</div>
+              <button class="btn btn-soft btn-sm" onclick="closeSheet()">关闭</button>
+            </div>
+            <div class="search-box">
+              <span class="search-ico">🔍</span>
+              <input id="sheetSearchInput" class="search-input" type="search" value="${escapeHtml(sheetQuery)}" placeholder="输入道馆/精灵/神兽/树果/机制..." oninput="onSheetSearch(this.value)" />
+            </div>
+            <div id="sheetSearchResults"></div>
+          </div>
+        </div>
+      `;
+      updateSearchSheetResults();
+    }
+
+    function updateSearchSheetResults() {
+      const box = document.getElementById('sheetSearchResults');
+      if (!box) return;
+      const hits = sheetQuery.trim() ? runGlobalSearch(sheetQuery.trim()) : [];
+      box.innerHTML = !sheetQuery.trim()
+        ? `<div class="small muted mb-8">热门速搜：</div>
+           <div class="types-wrap">
+             ${['小刚', '小霞', '娜姿', '小茜', '竹兰', '暴鲤龙', '超梦', '阿尔宙斯', '金蔓梅莓'].map(kw =>
+               `<button class="pill" onclick="pickHotKeyword('${kw}')">${kw}</button>`
+             ).join('')}
+           </div>`
+        : renderSearchResults(hits);
+    }
+
+    function pickHotKeyword(kw) {
+      sheetQuery = kw;
+      const el = document.getElementById('sheetSearchInput');
+      if (el) el.value = kw;
+      updateSearchSheetResults();
+    }
+
+    function showFlipCardModal(frontHtml, backLabel = '正在翻开攻略卡...') {
+      const root = document.getElementById('sheetRoot');
+      root.classList.remove('hidden');
+      root.innerHTML = `
+        <div class="card-draw-backdrop" onclick="if(event.target===this)closeSheet()">
+          <div class="flip-stage">
+            <div class="flip-card" id="drawFlipCard">
+              <div class="flip-face-back">
+                <div class="card-back-ball"></div>
+                <div style="font-size:15px;font-weight:800;letter-spacing:1px;">${escapeHtml(backLabel)}</div>
+              </div>
+              <div class="flip-face-front">
+                ${frontHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      setTimeout(() => {
+        const card = document.getElementById('drawFlipCard');
+        if (card) card.classList.add('flipped');
+      }, 65);
+    }
+
+    function onSheetSearch(v) { sheetQuery = v; updateSearchSheetResults(); }
+    function closeSheet() { const r = document.getElementById('sheetRoot'); r.classList.add('hidden'); r.innerHTML = ''; }
+    function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+
+    function render() {
+      renderHeader();
+      const view = document.getElementById('mainView');
+      if (state.tab === 'home') view.innerHTML = renderHome();
+      else if (state.tab === 'story') view.innerHTML = renderStory();
+      else if (state.tab === 'boss') view.innerHTML = renderBoss();
+      else if (state.tab === 'tools') view.innerHTML = renderTools();
+    }
+
+    applyTheme();
+    render();
+  </script>
+</body>
+</html>
