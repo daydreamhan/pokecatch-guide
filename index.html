@@ -241,7 +241,10 @@
       align-items: flex-start;
       gap: 6px;
       min-width: 0;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
     }
+    .order-slot:active { transform: scale(0.97); }
     .order-slot.is-lead {
       border-color: var(--primary);
     }
@@ -253,7 +256,8 @@
     }
     .order-slot.is-lead .slot-num { background: var(--primary); }
     .order-slot.is-second .slot-num { background: var(--accent); }
-    .slot-mon { font-size: 13px; font-weight: 800; line-height: 1.25; }
+    .slot-mon { font-size: 13px; font-weight: 800; line-height: 1.25; display: flex; align-items: center; gap: 3px; }
+    .slot-mon::after { content: "ⓘ"; font-size: 10px; opacity: 0.45; font-weight: 600; }
     .slot-role { font-size: 11px; color: var(--text-muted); line-height: 1.3; margin-top: 1px; }
 
     /* Pills & Tabs */
@@ -499,6 +503,32 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .hero-order-item:active { background: rgba(255, 255, 255, 0.28); }
+
+    /* 宠物详情浮层（叠加在翻卡之上，点击空白处关闭） */
+    .poke-modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 95;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+    .poke-modal-card {
+      width: 100%; max-width: 400px;
+      max-height: 78vh; overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+      animation: popIn 0.16s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
     }
 
     .muted { color: var(--text-muted); }
@@ -538,6 +568,7 @@
   </div>
 
   <div id="sheetRoot" class="hidden"></div>
+  <div id="pokeModalRoot" class="hidden"></div>
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -1650,7 +1681,7 @@
           <div class="combo-logic">${combo.logic}</div>
           <div class="order-list">
             ${combo.order.map((slot, idx) => `
-              <div class="order-slot ${idx === 0 ? 'is-lead' : (idx === 1 ? 'is-second' : '')}">
+              <div class="order-slot ${idx === 0 ? 'is-lead' : (idx === 1 ? 'is-second' : '')}" onclick="event.stopPropagation();openPokemonModal('${slot.mon.replace(/'/g, "\\'")}')">
                 <span class="slot-num">${idx + 1}</span>
                 <div style="min-width:0;">
                   <div class="slot-mon">${slot.mon}</div>
@@ -1758,7 +1789,7 @@
       if (next) {
         const combos = buildStageCombos(region.id, next, starterKey);
         const orderGrid = combos.comboA.order
-          .map((x, i) => `<div class="hero-order-item">${i + 1}. ${x.mon}</div>`)
+          .map((x, i) => `<div class="hero-order-item" onclick="openPokemonModal('${x.mon.replace(/'/g, "\\'")}')">${i + 1}. ${x.mon}</div>`)
           .join('');
         heroBody = `
           <div style="font-size:15px;font-weight:800;margin-bottom:3px;">下一关：${next.badge}（${next.title}）</div>
@@ -2651,6 +2682,293 @@
     }
 
     function onSheetSearch(v) { sheetQuery = v; updateSearchSheetResults(); }
+    function closeSheet() { const r = document.getElementById('sheetRoot'); r.classList.add('hidden'); r.innerHTML = ''; }
+    function closePokeModal() { const r = document.getElementById('pokeModalRoot'); r.classList.add('hidden'); r.innerHTML = ''; }
+
+    /* =====================================================================
+       11. 阵容宝可梦详情词典与弹窗（不跳转页面，点击空白处关闭）
+       格式：[英文名, [属性], 获取/进化途径, 定位与优势]
+       ===================================================================== */
+    const POKEDEX = {
+      '妙蛙种子': ['Bulbasaur', ['grass', 'poison'], '关都初始御三家 / 常磐森林白天 5.6%', '前两馆小刚/小霞大优主力'],
+      '妙蛙草': ['Ivysaur', ['grass', 'poison'], '妙蛙种子 Lv.16 进化', '4× 克制小刚岩石、克制小霞水系'],
+      '妙蛙花': ['Venusaur', ['grass', 'poison'], '妙蛙草 Lv.32 进化', '4× 抗草，草毒高耐久推图核心'],
+      '小火龙': ['Charmander', ['fire'], '关都初始御三家', '前两馆需靠队友过渡，中后期起飞'],
+      '火恐龙': ['Charmeleon', ['fire'], '小火龙 Lv.16 进化', '前期火系输出，避开水/岩馆'],
+      '喷火龙': ['Charizard', ['fire', 'flying'], '火恐龙 Lv.36 进化', '4× 抗草，莉佳草馆绝对第一首发'],
+      '杰尼龟': ['Squirtle', ['water'], '关都初始御三家 / 1号路雨天 7.9%', '均衡水系核心，前中后期全稳'],
+      '卡咪龟': ['Wartortle', ['water'], '杰尼龟 Lv.16 进化', '小刚小霞战神，耐打高输出'],
+      '水箭龟': ['Blastoise', ['water'], '卡咪龟 Lv.36 进化', '高物防特防，夏伯/坂木/火焰鸟主力'],
+      '菊草叶': ['Chikorita', ['grass'], '城都初始御三家', '偏防御消耗型草系'],
+      '月桂叶': ['Bayleef', ['grass'], '菊草叶 Lv.16 进化', '高耐久草系，前两馆注意避开飞/虫'],
+      '大竺葵': ['Meganium', ['grass'], '月桂叶 Lv.32 进化', '高双防草系，打水君/地面系极稳'],
+      '火球鼠': ['Cyndaquil', ['fire'], '城都初始御三家', '高特攻速度，打阿速/阿笔极强'],
+      '火岩鼠': ['Quilava', ['fire'], '火球鼠 Lv.14 进化', '极早成型的高爆发火系'],
+      '火暴兽': ['Typhlosion', ['fire'], '火岩鼠 Lv.36 进化', '高特攻火核，阿蜜/柳伯主力'],
+      '小锯鳄': ['Totodile', ['water'], '城都初始御三家', '城都开荒最省心御三家'],
+      '蓝鳄': ['Croconaw', ['water'], '小锯鳄 Lv.18 进化', '高物攻水系，能学咬碎'],
+      '大力鳄': ['Feraligatr', ['water'], '蓝鳄 Lv.30 进化', '30级极早成型，水冰恶打击面广'],
+      '木守宫': ['Treecko', ['grass'], '丰缘初始御三家', '高速草系，1馆杜娟直接碾压'],
+      '森林蜥蜴': ['Grovyle', ['grass'], '木守宫 Lv.16 进化', '高速草系输出'],
+      '蜥蜴王': ['Sceptile', ['grass'], '森林蜥蜴 Lv.36 进化', '高速高特攻草核，打8馆/固拉多/盖欧卡'],
+      '火稚鸡': ['Torchic', ['fire'], '丰缘初始御三家', '进化后变火+格斗'],
+      '力壮鸡': ['Combusken', ['fire', 'fighting'], '火稚鸡 Lv.16 进化', '学二连踢直接破杜娟岩馆与铁旋'],
+      '火焰鸡': ['Blaziken', ['fire', 'fighting'], '力壮鸡 Lv.36 进化', '火斗双本高爆发，千里/大吾克星'],
+      '水跃鱼': ['Mudkip', ['water'], '丰缘初始御三家', '丰缘推图唯一真神'],
+      '沼跃鱼': ['Marshtomp', ['water', 'ground'], '水跃鱼 Lv.16 进化', '水+地仅弱草，铁旋电馆4×克制磁怪'],
+      '巨沼怪': ['Swampert', ['water', 'ground'], '沼跃鱼 Lv.36 进化', '全程神级面板，世界Boss/对战塔主力'],
+      '草苗龟': ['Turtwig', ['grass'], '神奥初始御三家', '1馆瓢太直接克制'],
+      '树林龟': ['Grotle', ['grass'], '草苗龟 Lv.18 进化', '高物防草系'],
+      '土台龟': ['Torterra', ['grass', 'ground'], '树林龟 Lv.32 进化', '草+地地震高伤，8馆电次免疫电系'],
+      '小火焰猴': ['Chimchar', ['fire'], '神奥初始御三家', '神奥火系稀缺下的首选'],
+      '猛火猴': ['Monferno', ['fire', 'fighting'], '小火焰猴 Lv.14 进化', '14级极早获格斗系，连破瓢太/菜种'],
+      '烈焰猴': ['Infernape', ['fire', 'fighting'], '猛火猴 Lv.36 进化', '高速双刀火斗，东瓜/小菘碾压手'],
+      '波加曼': ['Piplup', ['water'], '神奥初始御三家', '1馆瓢太直接克制'],
+      '波皇子': ['Prinplup', ['water'], '波加曼 Lv.16 进化', '均衡水系过渡'],
+      '帝王拿波': ['Empoleon', ['water', 'steel'], '波皇子 Lv.36 进化', '水+钢抗性全游顶级'],
+      '藤藤蛇': ['Snivy', ['grass'], '合众初始御三家', '均衡速度型草系'],
+      '双刃丸': ['Dewott', ['water'], '水水獭 Lv.17 进化', '均衡水系物攻/特攻手'],
+      '炒炒猪': ['Pignite', ['fire', 'fighting'], '暖暖猪 Lv.17 进化', '极早火斗，连破芦荟/亚堤'],
+      '炎武王': ['Emboar', ['fire', 'fighting'], '炒炒猪 Lv.36 进化', '高血高物攻火斗，哈奇库/越橘克星'],
+      '波波': ['Pidgey', ['normal', 'flying'], '1/2号路高概率捕获', '前期飞行过渡'],
+      '比比鸟': ['Pidgeotto', ['normal', 'flying'], '波波 Lv.18 进化 / 城都前期', '前期稳健飞行输出'],
+      '大比鸟': ['Pidgeot', ['normal', 'flying'], '比比鸟 Lv.36 进化', '36级成型，莉佳草馆优秀飞行手'],
+      '拉达': ['Raticate', ['normal'], '1/2号路小拉达 Lv.20 进化', '极早成型，能学咬住克小霞宝石海星'],
+      '大针蜂': ['Beedrill', ['bug', 'poison'], '独角虫 Lv.10 进化', '前期成型极快的垫刀输出'],
+      '巴大蝶': ['Butterfree', ['bug', 'flying'], '绿毛虫 Lv.10 进化', '10级学念力/吸收，小火龙开局打小刚救星'],
+      '皮卡丘': ['Pikachu', ['electric'], '常磐森林（夜24%/雷暴47%）', '2馆小霞优秀电系打手'],
+      '雷丘': ['Raichu', ['electric'], '皮卡丘使用雷之石进化', '高速高攻电系，打科拿5/6极佳'],
+      '穿山王': ['Sandslash', ['ground'], '4号路穿山鼠 Lv.22 进化', '免疫电系，马志士/阿桔地面主力'],
+      '尼多后': ['Nidoqueen', ['poison', 'ground'], '尼多娜使用月之石进化', '高血量地面坦，免疫电系'],
+      '尼多王': ['Nidoking', ['poison', 'ground'], '尼多力诺使用月之石进化', '高攻地毒，马志士/阿桔强力打手'],
+      '六尾': ['Vulpix', ['fire'], '7/8号路捕获', '火系过渡'],
+      '九尾': ['Ninetales', ['fire'], '六尾使用火之石进化', '高特防高速火系'],
+      '超音蝠': ['Zubat', ['poison', 'flying'], '月见山/各地洞穴随处抓', '极易入手的飞行系'],
+      '大嘴蝠': ['Golbat', ['poison', 'flying'], '超音蝠 Lv.22 进化', '4× 抗草+抗斗，莉佳/藤树/菜种神将'],
+      '叉字蝠': ['Crobat', ['poison', 'flying'], '大嘴蝠亲密度进化', '极高速，4× 抗草抗斗，阿四/希巴主力'],
+      '走路草': ['Oddish', ['grass', 'poison'], '2号路/常磐森林夜晚高概率', '打小刚4×草系平民首选'],
+      '臭臭花': ['Gloom', ['grass', 'poison'], '走路草 Lv.21 进化', '2馆小霞权威评分第1草系'],
+      '霸王花': ['Vileplume', ['grass', 'poison'], '臭臭花使用叶之石进化', '高特攻草系，4× 秒杀钻角犀兽'],
+      '派拉斯特': ['Parasect', ['bug', 'grass'], '月见山派拉斯 Lv.24 进化', '抗水且草+虫双克小霞宝石海星'],
+      '毛球': ['Venonat', ['bug', 'poison'], '常磐森林夜晚 38% 捕获', '小刚权威评分TOP6成员'],
+      '地鼠': ['Diglett', ['ground'], '2号路5%/地鼠洞穴大量', '前期稀缺地面系，克制小刚与马志士'],
+      '三地鼠': ['Dugtrio', ['ground'], '地鼠洞穴直接抓 / Lv.26 进化', '极速地面系，马志士4/4全克+免疫电'],
+      '可达鸭': ['Psyduck', ['water'], '关都/神奥矿山洞口水路抓', '前期易抓水系，4× 克岩地'],
+      '腕力': ['Machop', ['fighting'], '月见山/神奥207路/满金市交换', '前期格斗系，破岩石/一般道馆'],
+      '豪力': ['Machoke', ['fighting'], '腕力 Lv.28 进化', '满金市NPC换腕力进化，专治小茜大奶罐'],
+      '卡蒂狗': ['Growlithe', ['fire'], '7/8号路捕获', '莉佳草馆权威评分TOP6'],
+      '风速狗': ['Arcanine', ['fire'], '卡蒂狗使用火之石进化', '超高种族值火系准神级平民战神'],
+      '勇基拉': ['Kadabra', ['psychic'], '凯西 Lv.16 进化', '超高特攻超能手，小霞战表现优异'],
+      '胡地': ['Alakazam', ['psychic'], '勇基拉在线交易进化', '极致特攻速度，打毒系/格斗系秒杀'],
+      '隆隆石': ['Graveler', ['rock', 'ground'], '小拳石 Lv.25 进化', '免电高物防，抗小茜滚动神盾'],
+      '隆隆岩': ['Golem', ['rock', 'ground'], '隆隆石在线交易进化', '4× 秒三神鸟/凤王，免电高物攻'],
+      '小拳石': ['Geodude', ['rock', 'ground'], '月见山/城都46路/黑暗洞穴', '前期抗飞/抗虫/免电万金油盾'],
+      '小火马': ['Ponyta', ['fire'], '神奥207路 / 关都红莲岛', '神奥罕见平民火系'],
+      '烈焰马': ['Rapidash', ['fire'], '小火马 Lv.40 进化', '高速物攻火系，神奥菜种/东瓜/小菘主力'],
+      '呆壳兽': ['Slowbro', ['water', 'psychic'], '呆呆兽 Lv.37 进化', '物防极硬+水超双本，阿桔/希巴/夏伯通吃'],
+      '三合一磁怪': ['Magneton', ['electric', 'steel'], '小磁怪 Lv.30 进化 / 新紫堇', '钢系抗性极多+高特攻，娜姿/科拿/三鸟主力'],
+      '自爆磁怪': ['Magnezone', ['electric', 'steel'], '三合一磁怪进化', '超高特攻电钢炮台，盖欧卡/洛奇亚主力'],
+      '嘟嘟': ['Doduo', ['normal', 'flying'], '城都/关都草原路', '前期高速飞行'],
+      '嘟嘟利': ['Dodrio', ['normal', 'flying'], '嘟嘟 Lv.31 进化', '高物攻高速飞行，莉佳草馆极强'],
+      '臭臭泥': ['Muk', ['poison'], '臭泥 Lv.38 进化', '高血量毒系，抗草消耗'],
+      '大岩蛇': ['Onix', ['rock', 'ground'], '桔梗市喇叭芽交换 / 洞穴', '前期超高物防肉盾，抗飞行与滚动'],
+      '催眠貘': ['Drowzee', ['psychic'], '11号路/满金市下方草原', '前期超能手，也可换NPC腕力'],
+      '素利拍': ['Hypno', ['psychic'], '催眠貘 Lv.26 进化', '高特防超能，5馆阿桔易抓克星'],
+      '巨钳蟹': ['Kingler', ['water'], '大钳蟹 Lv.28 进化', '超高物攻水系，7馆夏伯权威TOP5'],
+      '椰蛋树': ['Exeggutor', ['grass', 'psychic'], '蛋蛋使用叶之石进化', '草+超双克坂木犀牛与尼多一家'],
+      '嘎啦嘎啦': ['Marowak', ['ground'], '卡拉卡拉 Lv.28 进化', '高物攻地面，阿桔权威TOP5'],
+      '钻角犀兽': ['Rhydon', ['ground', 'rock'], '独角犀牛 Lv.42 进化', '高血高物攻地岩，阿桔/夏伯/三神鸟王牌'],
+      '超甲狂犀': ['Rhyperior', ['ground', 'rock'], '钻角犀兽进化', '极致物攻地岩坦克，4× 秒凤王/火焰鸟'],
+      '袋兽': ['Kangaskhan', ['normal'], '野生原野区捕获', '高血高物攻一般系，娜姿权威TOP5'],
+      '宝石海星': ['Starmie', ['water', 'psychic'], '海星星使用水之石进化', '高速水+超，7/8馆极速清场'],
+      '飞天螳螂': ['Scyther', ['bug', 'flying'], '野生原野区捕获', '高物攻速度虫系，娜姿权威TOP3'],
+      '凯罗斯': ['Pinsir', ['bug'], '野生原野区捕获', '高物攻虫系，娜姿权威TOP4'],
+      '迷唇姐': ['Jynx', ['ice', 'psychic'], '华蓝市蚊香君交换/冰窟', '高特攻冰系，闪电鸟/阿渡过渡手'],
+      '刺甲贝': ['Cloyster', ['water', 'ice'], '大舌贝使用水之石进化', '极高物防+冰系输出'],
+      '鸭嘴火兽': ['Magmar', ['fire'], '烧焦塔/红莲屋捕获', '高特攻火系输出'],
+      '暴鲤龙': ['Gyarados', ['water', 'flying'], '鲤鱼王 Lv.20 进化', '20级质变！威吓高面板+咬碎，全游第一平民战神'],
+      '红色暴鲤龙': ['Red Gyarados', ['water', 'flying'], '城都愤怒之湖剧情必得', '自带高练度与闪光+10%全属性加成！'],
+      '拉普拉斯': ['Lapras', ['water', 'ice'], '西尔佛公司白送 / 星期五洞穴', '超高血量水+冰，专杀阿渡/小椿/烈空坐'],
+      '水伊布': ['Vaporeon', ['water'], '伊布使用水之石进化', '极高血量水系，彩虹市伊布白送'],
+      '火伊布': ['Flareon', ['fire'], '伊布使用火之石进化', '高物攻火系，彩虹市伊布白送'],
+      '太阳伊布': ['Espeon', ['psychic'], '伊布白天亲密度进化', '极高速高特攻超能，打格斗/毒系神宠'],
+      '月伊布': ['Umbreon', ['dark'], '伊布夜晚亲密度进化', '超高双防恶系，免疫超能克幽灵'],
+      '化石翼龙': ['Aerodactyl', ['rock', 'flying'], '尼比博物馆秘密琥珀复活', '极高速高物攻岩石飞行'],
+      '卡比兽': ['Snorlax', ['normal'], '12/16号路剧情必遇', '超高血特防+高物攻，娜姿/超梦绝对第1首发'],
+      '闪电鸟': ['Zapdos', ['electric', 'flying'], '无人发电厂（雷暴解锁）', '免地电飞神鸟，后期团战/盖欧卡主力'],
+      '快龙': ['Dragonite', ['dragon', 'flying'], '哈克龙 Lv.55 进化', '准神超高全面板，联盟/世界Boss主力'],
+      '超梦': ['Mewtwo', ['psychic'], '通关关都联盟解锁华蓝洞窟', '全游戏顶尖特攻输出天花板，团战/塔/世界Boss T0'],
+      '大尾立': ['Furret', ['normal'], '尾立 Lv.15 进化', '城都极早期过渡'],
+      '猫头夜鹰': ['Noctowl', ['normal', 'flying'], '咕咕 Lv.20 进化', '免疫幽灵+念力克松叶耿鬼，极稳'],
+      '咩利羊': ['Mareep', ['electric'], '32号路捕获', '城都前期核心电系'],
+      '茸茸羊': ['Flaaffy', ['electric'], '咩利羊 Lv.15 进化', '1~2馆电系核心'],
+      '电龙': ['Ampharos', ['electric'], '茸茸羊 Lv.30 进化', '高特攻耐久电系，城都全程主力'],
+      '玛力露': ['Marill', ['water', 'fairy'], '104号路/城都研钵山', '前期水系肉盾'],
+      '玛力露丽': ['Azumarill', ['water', 'fairy'], '玛力露 Lv.18 进化', '极早进化且水+妖精抗性极佳'],
+      '沼王': ['Quagsire', ['water', 'ground'], '32号路乌波 Lv.20 进化', '水+地免疫电，抗炎帝/阿蜜神宠'],
+      '赫拉克罗斯': ['Heracross', ['bug', 'fighting'], '城都撞树捕获', '超高物攻格斗，小茜/阿蜜/梨花战神'],
+      '长毛猪': ['Piloswine', ['ice', 'ground'], '小山猪 Lv.33 进化（冰之通路）', '免电+冰4×秒小椿哈克龙与阿渡快龙'],
+      '象牙猪': ['Mamoswine', ['ice', 'ground'], '长毛猪进化', '130物攻冰地，4× 秒竹兰烈咬陆鲨/烈空坐/闪电鸟'],
+      '黑鲁加': ['Houndoom', ['dark', 'fire'], '戴鲁比 Lv.24 进化', '恶+火免疫超能，专克鬼/超/冰'],
+      '大钢蛇': ['Steelix', ['steel', 'ground'], '大岩蛇携带金属膜交易进化', '极致物防钢地，免电抗一般'],
+      '班基拉斯': ['Tyranitar', ['rock', 'dark'], '沙基拉斯 Lv.55 进化', '准神高面板+免超能+4×岩石，刷神兽第一主力'],
+      '懒人獭': ['Slakoth', ['normal'], '橙华森林捕获', '前期过渡'],
+      '请假王': ['Slaking', ['normal'], '过动猿 Lv.36 进化', '神兽级超高面板一般系'],
+      '橡实果': ['Seedot', ['grass'], '102号路捕获', '前期草系补充'],
+      '莲叶童子': ['Lotad', ['water', 'grass'], '102号路捕获', '水+草双4×克杜娟岩馆'],
+      '莲帽小童': ['Lombre', ['water', 'grass'], '莲叶童子 Lv.14 进化', '极早双抗水系过渡'],
+      '乐天河童': ['Ludicolo', ['water', 'grass'], '莲帽小童使用水之石进化', '4× 抗水+水草双本，米可利/固拉多主力'],
+      '傲骨燕': ['Taillow', ['normal', 'flying'], '104号路捕获', '2馆藤树高速飞行首选'],
+      '大王燕': ['Swellow', ['normal', 'flying'], '傲骨燕 Lv.22 进化', '极高速高物攻飞行'],
+      '狩猎凤蝶': ['Beautifly', ['bug', 'flying'], '刺尾虫 Lv.10 进化', '10级成型，4× 抗格斗打藤树极强'],
+      '毒粉蛾': ['Dustox', ['bug', 'poison'], '刺尾虫 Lv.10 进化', '4× 抗格斗+抗草'],
+      '大嘴鸥': ['Pelipper', ['water', 'flying'], '海边长翅鸥 Lv.25 进化', '免疫地面+水飞输出'],
+      '奇鲁莉安': ['Kirlia', ['psychic', 'fairy'], '102路拉鲁拉丝 Lv.20 进化', '超能妖精打藤树极稳'],
+      '沙奈朵': ['Gardevoir', ['psychic', 'fairy'], '奇鲁莉安 Lv.30 进化', '高特攻超能妖精，丰缘全程核心'],
+      '蘑蘑菇': ['Shroomish', ['grass'], '橙华森林捕获', '1馆杜娟直接秒推'],
+      '斗笠菇': ['Breloom', ['grass', 'fighting'], '蘑蘑菇 Lv.23 进化', '超高物攻草斗，丰缘全程推图+刷盖欧卡神宠'],
+      '土居忍士': ['Nincada', ['bug', 'ground'], '116号路捕获', '前期补伤过渡'],
+      '幕下力士': ['Makuhita', ['fighting'], '石之洞穴捕获', '前期高血格斗'],
+      '铁掌力士': ['Hariyama', ['fighting'], '幕下力士 Lv.24 进化', '24级成型高血格斗，破铁旋/千里/花月'],
+      '勾魂眼': ['Sableye', ['dark', 'ghost'], '石之洞穴捕获', '免疫一般与格斗系，克藤树/千里'],
+      '可多拉': ['Lairon', ['steel', 'rock'], '可可多拉 Lv.32 进化', '超高物防钢岩盾'],
+      '波士可多拉': ['Aggron', ['steel', 'rock'], '可多拉 Lv.42 进化', '4× 抗一般与飞行，物理铁壁'],
+      '雷电兽': ['Manectric', ['electric'], '110号路落雷兽 Lv.26 进化', '丰缘第一高速平民电系'],
+      '巨牙鲨': ['Sharpedo', ['water', 'dark'], '118/119路垂钓进化', '水+恶双 2× 秒杀7馆枫与南'],
+      '大颚蚁': ['Trapinch', ['ground'], '111号沙漠捕获', '超高基础物攻地面'],
+      '沙漠蜻蜓': ['Flygon', ['ground', 'dragon'], '超音波幼虫 Lv.45 进化', '免电免地，打大吾巨金怪主力'],
+      '诅咒娃娃': ['Banette', ['ghost'], '送神火山怨影娃娃 Lv.37 进化', '高物攻幽灵'],
+      '黑夜魔灵': ['Dusknoir', ['ghost'], '夜巨人进化', '高双防幽灵坦克'],
+      '阿勃梭鲁': ['Absol', ['dark'], '120号路捕获', '极高物攻恶系，克枫与南/芙蓉'],
+      '冰鬼护': ['Glalie', ['ice'], '浅滩洞穴雪童子 Lv.42 进化', '4× 秒娜琪七夕青鸟与源治/烈空坐'],
+      '帝牙海狮': ['Walrein', ['ice', 'water'], '浅滩洞穴海豹球 Lv.44 进化', '高血量水冰，4× 秒源治与烈空坐'],
+      '暴飞龙': ['Salamence', ['dragon', 'flying'], '甲壳龙 Lv.50 进化', '准神高双攻，联盟/世界Boss主力'],
+      '美纳斯': ['Milotic', ['water'], '丑丑鱼进化', '超高特防高耐久水系'],
+      '大牙狸': ['Bidoof', ['normal'], '201号路捕获', '前期过渡'],
+      '大尾狸': ['Bibarel', ['normal', 'water'], '大牙狸 Lv.15 进化', '免疫幽灵，3馆梅丽莎低成本对策'],
+      '姆克鸟': ['Staravia', ['normal', 'flying'], '姆克儿 Lv.14 进化', '前期高速飞行，免疫幽灵破菜种/梅丽莎'],
+      '姆克鹰': ['Staraptor', ['normal', 'flying'], '姆克鸟 Lv.34 进化', '神奥推图战神！能学近身战破钢冰'],
+      '小猫怪': ['Shinx', ['electric'], '202号路捕获', '前期电系萌新'],
+      '勒克猫': ['Luxio', ['electric'], '小猫怪 Lv.15 进化', '前期电系过渡'],
+      '伦琴猫': ['Luxray', ['electric'], '勒克猫 Lv.30 进化', '30级成型学咬碎，单挑梅丽莎/吉宪'],
+      '含羞苞': ['Budew', ['grass', 'poison'], '204号路捕获', '1馆瓢太极速草系'],
+      '毒蔷薇': ['Roselia', ['grass', 'poison'], '含羞苞亲密度进化 / 212路', '中期高特攻草系'],
+      '罗丝雷朵': ['Roserade', ['grass', 'poison'], '毒蔷薇使用光之石进化', '125超高特攻草核，秒吉宪沼王/海兔兽'],
+      '海兔兽': ['Gastrodon', ['water', 'ground'], '无壳海兔 Lv.30 进化', '极高血量水地免电，神奥全程铁壁'],
+      '浮潜鼬': ['Floatzel', ['water'], '泳气鼬 Lv.26 进化', '高速物攻水+咬碎，克梅丽莎/大叶'],
+      '臭鼬噗': ['Stunky', ['poison', 'dark'], '206号路捕获', '恶+毒仅弱地，专克梅丽莎'],
+      '尖牙陆鲨': ['Gabite', ['dragon', 'ground'], '迷幻洞窟圆陆鲨 Lv.24 进化', '中期极强地龙输出'],
+      '烈咬陆鲨': ['Garchomp', ['dragon', 'ground'], '尖牙陆鲨 Lv.48 进化', '神奥/世界Boss/对战塔绝对第一准神！'],
+      '路卡利欧': ['Lucario', ['fighting', 'steel'], '钢铁岛白送蛋亲密度进化', '钢斗9抗性+双刀爆发，克小菘/阿尔宙斯'],
+      '河马兽': ['Hippowdon', ['ground'], '214路沙河马 Lv.34 进化', '超高物防血量地面系，稳压电次'],
+      '玛狃拉': ['Weavile', ['dark', 'ice'], '狃拉夜晚携带锐利之爪进化', '极高速高物攻冰恶，4× 秒烈咬陆鲨/烈空坐'],
+      '波克基斯': ['Togekiss', ['fairy', 'flying'], '波克比进化', '超高特防妖精飞行，克竹兰花岩怪与龙系'],
+      '探探鼠': ['Patrat', ['normal'], '1号路捕获', '前期凑数磨血'],
+      '步哨鼠': ['Watchog', ['normal'], '探探鼠 Lv.20 进化', '前期物攻补充'],
+      '小约克': ['Lillipup', ['normal'], '1号路捕获', '前期高物攻'],
+      '哈约克': ['Herdier', ['normal'], '小约克 Lv.16 进化', '前3馆极强平民一般系物攻手'],
+      '长毛狗': ['Stoutland', ['normal'], '哈约克 Lv.32 进化', '高攻高防一般系万金油'],
+      '扒手猫': ['Purrloin', ['dark'], '2号路捕获', '前期恶系补刀'],
+      '花椰猴': ['Pansage', ['grass'], '梦之遗址白送（暖暖猪开局）', '三曜道馆专克冷水猴'],
+      '爆香猴': ['Pansear', ['fire'], '梦之遗址白送（水水獭开局）', '三曜道馆专克花椰猴'],
+      '冷水猴': ['Panpour', ['water'], '梦之遗址白送（藤藤蛇开局）', '三曜道馆专克爆香猴'],
+      '元素猴': ['Elemental Monkey', ['normal'], '梦之遗址白送的克制猴子', '1馆过关后可顺手用到3馆过渡'],
+      '豆豆鸽': ['Pidove', ['normal', 'flying'], '3号路捕获', '前期飞行系'],
+      '咕咕鸽': ['Tranquill', ['normal', 'flying'], '豆豆鸽 Lv.21 进化', '3馆亚堤4×秒保姆虫'],
+      '斑斑马': ['Blitzle', ['electric'], '3号路捕获', '前期高速电系'],
+      '雷电斑马': ['Zebstrika', ['electric'], '斑斑马 Lv.27 进化', '6馆风露高速电系克星'],
+      '石丸子': ['Roggenrola', ['rock'], '地下水脉洞穴捕获', '高物防岩石，抗2馆芦荟一般系爆发'],
+      '地幔岩': ['Boldore', ['rock'], '石丸子 Lv.25 进化', '高物防岩石，专治亚堤与小菊儿电飞鼠'],
+      '庞岩怪': ['Gigalith', ['rock'], '地幔岩在线交易进化', '135物攻超高物防岩石炮台'],
+      '滚滚蝙蝠': ['Woobat', ['psychic', 'flying'], '地下水脉洞穴捕获', '前期超飞过渡'],
+      '心蝙蝠': ['Swoobat', ['psychic', 'flying'], '滚滚蝙蝠亲密度进化', '高速超能飞行，克亚堤与格斗'],
+      '龙头地鼠': ['Excadrill', ['ground', 'steel'], '洞穴螺钉地鼠 Lv.31 进化', '合众推图天花板！免疫电+岩崩秒电飞鼠'],
+      '搬运小匠': ['Timburr', ['fighting'], '矢车森林外围捕获', '高物攻格斗，打2馆芦荟'],
+      '修建老匠': ['Conkeldurr', ['fighting'], '铁骨土人在线交易进化', '140超高物攻格斗战神'],
+      '蓝蟾蜍': ['Palpitoad', ['water', 'ground'], '矢车森林圆蝌蚪 Lv.25 进化', '水地免疫电，小菊儿电馆极稳'],
+      '蟾蜍王': ['Seismitoad', ['water', 'ground'], '蓝蟾蜍 Lv.36 进化', '高血水地，仅弱草系'],
+      '投摔鬼': ['Throh', ['fighting'], '矢车森林外围直接抓', '单阶段高血防，现抓即可打穿2馆芦荟'],
+      '打击鬼': ['Sawk', ['fighting'], '矢车森林外围直接抓', '单阶段125高物攻！2馆/5馆/恶天王战神'],
+      '保姆虫': ['Leavanny', ['bug', 'grass'], '虫宝包亲密度进化', '4× 秒杀菊老大蓝蟾蜍'],
+      '裙儿小姐': ['Lilligant', ['grass'], '百合根娃娃使用日之石进化', '高特攻高速草系'],
+      '混混鳄': ['Sandile', ['ground', 'dark'], '4号路/沙漠度假地捕获', '免疫超能+免疫电！合众核心胚胎'],
+      '流氓鳄': ['Krookodile', ['ground', 'dark'], '混混鳄 Lv.40 进化', '合众第一通关王牌！恶+地通杀鬼/超天王'],
+      '火红不倒翁': ['Darumaka', ['fire'], '4号路/沙漠度假地捕获', '超高物攻火系胚胎，直接秒3馆亚堤'],
+      '达摩狒狒': ['Darmanitan', ['fire'], '火红不倒翁 Lv.35 进化', '140物攻全游顶尖火系暴力输出'],
+      '石居蟹': ['Dwebble', ['bug', 'rock'], '沙漠度假地捕获', '岩石系可克制电飞鼠'],
+      '岩殿居蟹': ['Crustle', ['bug', 'rock'], '石居蟹 Lv.34 进化', '高物防岩石虫'],
+      '天鹅': ['Ducklett', ['water', 'flying'], '帆巴吊桥捕获', '水飞免疫地面'],
+      '舞天鹅': ['Swanna', ['water', 'flying'], '鸭宝宝 Lv.35 进化', '水飞高速过渡'],
+      '胖嘟嘟': ['Jellicent', ['water', 'ghost'], '水路轻飘飘 Lv.40 进化', '超高血特防，免疫一般与格斗'],
+      '电蜘蛛': ['Galvantula', ['bug', 'electric'], '电气石洞穴电电虫 Lv.36 进化', '复眼高命中电虫，秒风露舞天鹅与超能'],
+      '麻麻鳗鱼王': ['Eelektross', ['electric'], '麻麻鳗使用雷之石进化', '电系且漂浮特性，推图极稳'],
+      '水晶灯火灵': ['Chandelure', ['ghost', 'fire'], '天堂之塔烛光灵进化', '145全游顶尖特攻火鬼，免疫格斗'],
+      '双斧战龙': ['Haxorus', ['dragon'], '吹寄洞穴牙牙 Lv.48 进化', '147恐怖物攻龙系，8馆与阿尔宙斯主力'],
+      '几何雪花': ['Cryogonal', ['ice'], '寒冰山捕获', '高速高特防冰系'],
+      '冻原熊': ['Beartic', ['ice'], '喷嚏熊 Lv.37 进化', '高物攻冰系，打8馆龙系主力'],
+      '火系': ['Fire Type', ['fire'], '任选火系打手（如鸭嘴火兽/九尾）', '补足火系打击面']
+    };
+
+    function openPokemonModal(rawName) {
+      const parts = String(rawName).split('/').map(x => x.trim()).filter(Boolean);
+      const cardsHtml = parts.map((name, idx) => {
+        const entry = POKEDEX[name];
+        if (!entry) {
+          return `
+            <div style="${idx > 0 ? 'margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);' : ''}">
+              <div class="fw-bold" style="font-size:16px;">${escapeHtml(name)}</div>
+              <div class="small muted mt-8">该位置可根据你手头已有精灵灵活替换对应属性打手。</div>
+            </div>
+          `;
+        }
+        const [en, types, how, role] = entry;
+        const w = getWeaknesses(types);
+        const weakBadges = [...w.x4.map(t => renderTypeBadge(t, ' 4×')), ...w.x2.map(t => renderTypeBadge(t))].join('');
+        const resistBadges = [...w.x0.map(t => renderTypeBadge(t, ' 0×')), ...w.x025.map(t => renderTypeBadge(t, ' ¼')), ...w.x05.map(t => renderTypeBadge(t))].slice(0, 6).join('');
+
+        return `
+          <div style="${idx > 0 ? 'margin-top:14px;padding-top:14px;border-top:1px dashed var(--border);' : ''}">
+            <div class="row-between mb-8">
+              <div>
+                <div class="fw-bold" style="font-size:17px;">${escapeHtml(name)} <span class="small muted" style="font-weight:600;">(${en})</span></div>
+              </div>
+              ${idx === 0 ? `<button class="modal-close-btn" onclick="closePokeModal()" aria-label="关闭">✕</button>` : ''}
+            </div>
+
+            <div class="types-wrap mb-8">${types.map(t => renderTypeBadge(t)).join('')}</div>
+
+            <div class="detail-row">
+              <span class="detail-label">获取/进化</span>
+              <div class="fw-bold" style="font-size:13px;">${how}</div>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">实战定位</span>
+              <div style="font-size:13px;">${role}</div>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label" style="color:var(--danger);">⚠️ 弱点</span>
+              <div class="types-wrap">${weakBadges || '<span class="small muted">无明显弱点</span>'}</div>
+            </div>
+            <div class="detail-row" style="margin-bottom:0;">
+              <span class="detail-label" style="color:var(--success);">🛡️ 抗/免</span>
+              <div class="types-wrap">${resistBadges || '<span class="small muted">常规抗性</span>'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const root = document.getElementById('pokeModalRoot');
+      root.classList.remove('hidden');
+      root.innerHTML = `
+        <div class="poke-modal-backdrop" onclick="if(event.target===this)closePokeModal()">
+          <div class="poke-modal-card">
+            ${cardsHtml}
+            <div class="small muted mt-12" style="text-align:center;">点击空白处关闭，当前阵容页保持不变</div>
+          </div>
+        </div>
+      `;
+    }
+
     function closeSheet() { const r = document.getElementById('sheetRoot'); r.classList.add('hidden'); r.innerHTML = ''; }
     function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
