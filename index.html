@@ -436,12 +436,34 @@
       background: var(--surface);
       border: 2px solid var(--primary);
       border-radius: 20px;
-      padding: 15px 14px 16px;
-      max-height: 82vh;
-      overflow-y: auto;
+      padding: 15px 14px 14px;
+      max-height: 84vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
       position: relative;
       z-index: 2;
+    }
+    .flip-card-header {
+      flex-shrink: 0;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+      margin-bottom: 4px;
+    }
+    .flip-card-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-bottom: 4px;
+    }
+    .flip-card-footer {
+      flex-shrink: 0;
+      padding-top: 10px;
+      margin-top: 6px;
+      border-top: 1px dashed var(--border);
     }
     .flip-face-back {
       position: absolute;
@@ -1961,31 +1983,33 @@
       const weakBadges = [...w.x4.map(id => renderTypeBadge(id, '4×')), ...w.x2.map(id => renderTypeBadge(id))].join('');
 
       const frontHtml = `
-        <div class="row-between mb-8">
-          <div style="min-width:0;">
-            <div class="fw-bold" style="font-size:17px;">${st.badge}</div>
-            <div class="small muted">${region.name} · ${st.title} · 上限 ${st.cap}</div>
+        <div class="flip-card-header">
+          <div class="row-between mb-8">
+            <div style="min-width:0;">
+              <div class="fw-bold" style="font-size:17px;">${st.badge}</div>
+              <div class="small muted">${region.name} · ${st.title} · 上限 ${st.cap}</div>
+            </div>
+            <button class="modal-close-btn" onclick="closeSheet()" aria-label="关闭">✕</button>
           </div>
-          <button class="modal-close-btn" onclick="closeSheet()" aria-label="关闭">✕</button>
+          <div class="detail-row">
+            <span class="detail-label">敌方阵容</span>
+            <div class="fw-bold" style="font-size:12.5px;">${st.enemyTeam}</div>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">核心弱点</span>
+            <div class="types-wrap">${weakBadges || '<span class="muted">按下方组合对位</span>'}</div>
+          </div>
+          <div class="alert ${combos.starterNote.startsWith('⚠️') ? 'alert-warn' : 'alert-info'}" style="margin:6px 0 0;padding:7px 10px;font-size:12px;">
+            ${combos.starterNote}
+          </div>
         </div>
 
-        <div class="detail-row">
-          <span class="detail-label">敌方阵容</span>
-          <div class="fw-bold" style="font-size:12.5px;">${st.enemyTeam}</div>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">核心弱点</span>
-          <div class="types-wrap">${weakBadges || '<span class="muted">按下方组合对位</span>'}</div>
+        <div class="flip-card-scroll">
+          ${renderComboBlock(combos.comboA, true)}
+          ${renderComboBlock(combos.comboB, false)}
         </div>
 
-        <div class="alert ${combos.starterNote.startsWith('⚠️') ? 'alert-warn' : 'alert-info'}" style="margin:8px 0 4px;padding:8px 10px;font-size:12px;">
-          ${combos.starterNote}
-        </div>
-
-        ${renderComboBlock(combos.comboA, true)}
-        ${renderComboBlock(combos.comboB, false)}
-
-        <div class="row-between mt-12">
+        <div class="flip-card-footer row-between">
           <button class="btn btn-accent-soft btn-sm" onclick="closeSheet();openTool('type', ${JSON.stringify(st.types).replace(/"/g, '&quot;')})">⚡ 查属性克制</button>
           <button class="btn btn-primary btn-sm" onclick="toggleStageDone('${st.id}', true)">${isDone ? '取消已完成' : '✓ 标记本关已通关'}</button>
         </div>
@@ -2084,31 +2108,34 @@
       const weakBadges = [...w.x4.map(t => renderTypeBadge(t, '4×')), ...w.x2.map(t => renderTypeBadge(t))].join('');
 
       const frontHtml = `
-        <div class="row-between mb-8">
-          <div style="min-width:0;">
-            <div class="fw-bold" style="font-size:17px;">${leg.name}</div>
-            <div class="small muted">${leg.regionName} · ${leg.zone} · Lv.100</div>
+        <div class="flip-card-header">
+          <div class="row-between mb-8">
+            <div style="min-width:0;">
+              <div class="fw-bold" style="font-size:17px;">${leg.name}</div>
+              <div class="small muted">${leg.regionName} · ${leg.zone} · Lv.100</div>
+            </div>
+            <button class="modal-close-btn" onclick="closeSheet()" aria-label="关闭">✕</button>
           </div>
-          <button class="modal-close-btn" onclick="closeSheet()" aria-label="关闭">✕</button>
+          <div class="detail-row">
+            <span class="detail-label">解锁条件</span>
+            <div class="fw-bold">${leg.unlock}</div>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">天气要求</span>
+            <div>🌤️ ${leg.weather}</div>
+          </div>
+          <div class="detail-row" style="margin-bottom:2px;">
+            <span class="detail-label">核心弱点</span>
+            <div class="types-wrap">${weakBadges}</div>
+          </div>
         </div>
 
-        <div class="detail-row">
-          <span class="detail-label">解锁条件</span>
-          <div class="fw-bold">${leg.unlock}</div>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">天气要求</span>
-          <div>🌤️ ${leg.weather}</div>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">核心弱点</span>
-          <div class="types-wrap">${weakBadges}</div>
+        <div class="flip-card-scroll">
+          ${renderComboBlock(leg.comboA, true)}
+          ${renderComboBlock(leg.comboB, false)}
         </div>
 
-        ${renderComboBlock(leg.comboA, true)}
-        ${renderComboBlock(leg.comboB, false)}
-
-        <div class="row-between mt-12">
+        <div class="flip-card-footer row-between">
           <button class="btn btn-accent-soft btn-sm" onclick="closeSheet();openTool('type', ${JSON.stringify(leg.types).replace(/"/g, '&quot;')})">⚡ 查属性克制</button>
           <button class="btn btn-primary btn-sm" onclick="toggleLegendDone('${leg.id}', true)">${isDone ? '取消已捕获' : '✓ 标记已捕获'}</button>
         </div>
@@ -2153,18 +2180,26 @@
       const b = ENDGAME_BOSSES.find(x => x.id === id);
       if (!b) return;
       const frontHtml = `
-        <div class="row-between mb-8">
-          <div style="min-width:0;">
-            <div class="fw-bold" style="font-size:16px;">${b.icon} ${b.title}</div>
-            <div class="small muted">${b.tag}</div>
+        <div class="flip-card-header">
+          <div class="row-between mb-8">
+            <div style="min-width:0;">
+              <div class="fw-bold" style="font-size:16px;">${b.icon} ${b.title}</div>
+              <div class="small muted">${b.tag}</div>
+            </div>
+            <button class="modal-close-btn" onclick="closeSheet()" aria-label="关闭">✕</button>
           </div>
-          <button class="modal-close-btn" onclick="closeSheet()" aria-label="关闭">✕</button>
+          <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;">
+            ${b.points.map(p => `<li style="margin-bottom:3px;">${p}</li>`).join('')}
+          </ul>
         </div>
-        <ul style="margin:0 0 10px;padding-left:18px;font-size:12.5px;line-height:1.6;">
-          ${b.points.map(p => `<li style="margin-bottom:4px;">${p}</li>`).join('')}
-        </ul>
-        ${b.combos.map((c, idx) => renderComboBlock(c, idx === 0)).join('')}
-        <button class="btn btn-soft btn-full mt-12" onclick="closeSheet()">收起卡面</button>
+
+        <div class="flip-card-scroll">
+          ${b.combos.map((c, idx) => renderComboBlock(c, idx === 0)).join('')}
+        </div>
+
+        <div class="flip-card-footer">
+          <button class="btn btn-soft btn-full" onclick="closeSheet()">收起卡面</button>
+        </div>
       `;
       showFlipCardModal(frontHtml, `${b.title}`);
     }
